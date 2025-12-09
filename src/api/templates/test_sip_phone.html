@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8" />
+  <title>测试SIP</title>
+  <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/test_sip_phone.css') }}">
+</head>
+
+<body>
+  <div class="app-shell">
+    <nav class="page-nav">
+      <div class="page-nav__title">工具导航</div>
+      <div class="page-nav__links">
+        <a class="page-nav__link" href="/">
+          <span>聊天界面</span>
+        </a>
+        <a class="page-nav__link" href="/api/admin/node">
+          <span>管理面板</span>
+        </a>
+        <a class="page-nav__link page-nav__link--active" href="/test-sip-phone">
+          <span>SIP测试台</span>
+        </a>
+      </div>
+    </nav>
+    <header class="hero">
+      <div class="hero__text">
+        <p class="eyebrow">SIP.js SimpleUser</p>
+        <h1>外呼控制台</h1>
+        <div class="subtitle tagline">
+          <div class="tagline__row">
+            <span class="label">WebSocket</span>
+            <span class="badge" id="server"></span>
+          </div>
+          <div class="tagline__row">
+            <span class="label">目标 URI</span>
+            <span class="badge badge--target" id="target"></span>
+          </div>
+        </div>
+      </div>
+      <div class="hero__actions">
+        <button id="connect" class="btn btn--primary" disabled>连接</button>
+        <button id="disconnect" class="btn btn--ghost" disabled>断开</button>
+      </div>
+    </header>
+
+    <main class="grid">
+      <section class="card wide">
+        <div class="card__header">
+          <div>
+            <p class="eyebrow">通话控制</p>
+            <h2>通话控制</h2>
+          </div>
+          <div class="pill pill--idle" id="call-state">空闲</div>
+        </div>
+        <div class="controls-row">
+          <button id="call" class="btn btn--success" disabled>拨号</button>
+          <button id="hangup" class="btn btn--danger" disabled>挂断</button>
+          <label class="toggle">
+            <input type="checkbox" id="hold" disabled />
+            <span>保持</span>
+          </label>
+          <label class="toggle">
+            <input type="checkbox" id="mute" disabled />
+            <span>静音</span>
+          </label>
+        </div>
+        <div class="target-editor">
+          <label for="targetExtensionInput">目标分机</label>
+          <input id="targetExtensionInput" type="text" inputmode="numeric" placeholder="输入分机号或服务码" />
+          <small>拨号前可即时修改；不输入则使用 config.json 默认值。</small>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card__header">
+          <div>
+            <p class="eyebrow">远端音频</p>
+            <h2>远端音频</h2>
+          </div>
+        </div>
+        <audio id="remoteAudio" controls>
+          <p>您的浏览器不支持 HTML5 音频。</p>
+        </audio>
+      </section>
+
+      <section class="card">
+        <div class="card__header">
+          <div>
+            <p class="eyebrow">DTMF键盘</p>
+            <h2>发送音调</h2>
+          </div>
+        </div>
+        <div class="dtmf-readout">
+          <span class="label">DTMF</span>
+          <span class="pill pill--idle" id="dtmf">--</span>
+        </div>
+        <div class="keypad-grid">
+          <button class="keypad keypad__key" disabled>1</button>
+          <button class="keypad keypad__key" disabled>2</button>
+          <button class="keypad keypad__key" disabled>3</button>
+          <button class="keypad keypad__key" disabled>4</button>
+          <button class="keypad keypad__key" disabled>5</button>
+          <button class="keypad keypad__key" disabled>6</button>
+          <button class="keypad keypad__key" disabled>7</button>
+          <button class="keypad keypad__key" disabled>8</button>
+          <button class="keypad keypad__key" disabled>9</button>
+          <button class="keypad keypad__key" disabled>*</button>
+          <button class="keypad keypad__key" disabled>0</button>
+          <button class="keypad keypad__key" disabled>#</button>
+        </div>
+        <p class="hint">通话进行时可按键，信号将即时发送。</p>
+      </section>
+    </main>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/test_sip_phone.js') }}"
+    onerror="alert('请先在项目根目录执行 build，再打开此页面。')">
+  </script>
+  <script>
+    const callStatePill = document.getElementById("call-state");
+    if (callStatePill) {
+      const originalLog = console.log;
+      console.log = (...args) => {
+        if (args[0]?.includes("Call created")) {
+          callStatePill.textContent = "正在拨号";
+          callStatePill.className = "pill pill--dialing";
+        } else if (args[0]?.includes("Call answered")) {
+          callStatePill.textContent = "通话中";
+          callStatePill.className = "pill pill--active";
+        } else if (args[0]?.includes("Call hangup")) {
+          callStatePill.textContent = "空闲";
+          callStatePill.className = "pill pill--idle";
+        }
+        originalLog.apply(console, args);
+      };
+    }
+  </script>
+</body>
+
+</html>

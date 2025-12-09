@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>聊天室</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- 移动版侧边栏切换按钮 -->
+    <button class="menu-toggle" id="menu-toggle">
+        <i class="fas fa-bars"></i>
+    </button>
+    
+    <!-- 遮罩层 -->
+    <div class="overlay" id="overlay"></div>
+    
+    <div class="app-container">
+        <!-- 侧边栏 -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h1>智能电话导航</h1>
+            </div>
+            <div class="sidebar-content">
+                <button id="new-chat" class="new-chat-btn">
+                    <i class="fas fa-plus"></i> 新对话
+                </button>
+                <div class="history-container">
+                    <!-- 会话列表将在此动态加载 -->
+                    <div class="empty-state">
+                        <i class="fas fa-comments"></i>
+                        <p>暂无对话历史</p>
+                    </div>
+                </div>
+            </div>
+            <div class="sidebar-footer">
+                <div class="system-info">
+                    <div id="current-node-info">
+                        <strong>当前节点：</strong> <span id="node-name">根节点</span>
+                    </div>
+                </div>
+                <a href="/admin" class="admin-button">
+                    <i class="fas fa-cog"></i> 管理页面
+                </a>
+                <a href="/api/admin/history" class="admin-button secondary">
+                    <i class="fas fa-database"></i> 日志记录
+                </a>
+                <a href="/test-sip-phone" class="admin-button secondary">
+                    <i class="fas fa-phone"></i> SIP电话测试
+                </a>
+            </div>
+        </div>
+
+        <!-- 主聊天区域 -->
+        <div class="chat-container">
+            <div class="chat-header">
+                <h2>智能电话导航系统</h2>
+                <div class="chat-actions">
+                    <button id="reset-chat" title="重置当前会话">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="chat-messages" id="chat-messages">
+                <!-- 空状态 -->
+                <div class="empty-state" id="empty-chat-state">
+                    <i class="fas fa-robot"></i>
+                    <h3>开始新对话</h3>
+                    <p>您可以输入您的需求，系统将协助您找到合适的联系方式或信息。</p>
+                </div>
+                <!-- 消息将在此动态加载 -->
+            </div>
+            <div class="chat-input-container">
+                <div class="input-wrapper">
+                    <textarea 
+                        id="chat-input" 
+                        placeholder="输入您的需求..." 
+                        rows="1"
+                        autofocus
+                    ></textarea>
+                </div>
+                <button type="button" class="send-button" id="send-button" aria-label="发送消息">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+                <div class="input-info">
+                    <p>按 Enter 发送，Shift+Enter 换行</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 信息面板 -->
+        <div class="info-panel">
+            <div class="panel-header">
+                <h3>节点信息</h3>
+            </div>
+            <div class="panel-content">
+                <div class="node-info">
+                    <div class="info-item">
+                        <strong>名称：</strong>
+                        <span id="info-name">-</span>
+                    </div>
+                    <div class="info-item">
+                        <strong>描述：</strong>
+                        <span id="info-description">-</span>
+                    </div>
+                    <div class="info-item">
+                        <strong>联系电话：</strong>
+                        <span id="info-phone">-</span>
+                    </div>
+                    <div class="info-item">
+                        <strong>节点类型：</strong>
+                        <span id="info-type">-</span>
+                    </div>
+                </div>
+                <div class="confirmation-status">
+                    <div class="status-item">
+                        <strong>确认状态：</strong>
+                        <span id="confirmation-state">未确认</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html> 

@@ -1,0 +1,10 @@
+/* 管理界面主样式文件 - 导入所有模块 */
+
+@import url('./admin/base.css');
+@import url('./admin/sidebar.css');
+@import url('./admin/content.css');
+@import url('./admin/history.css');
+@import url('./admin/table.css');
+@import url('./admin/buttons.css');
+@import url('./admin/components.css');
+@import url('./admin/responsive.css');

@@ -1,0 +1,43 @@
+/* 响应式样式 */
+
+@media (max-width: 1200px) {
+    .split-layout {
+        flex-direction: column;
+    }
+    
+    .right-panel {
+        max-width: 100%;
+        min-width: 0;
+        height: 400px;
+    }
+}
+
+@media (max-width: 768px) {
+    .admin-container {
+        grid-template-columns: 1fr;
+    }
+    
+    .sidebar {
+        display: none;
+    }
+    
+    .content-header {
+        flex-direction: column;
+        gap: 10px;
+        align-items: flex-start;
+    }
+    
+    .tree-actions {
+        display: flex;
+        gap: 10px;
+        width: 100%;
+    }
+    
+    .primary-btn,
+    .secondary-btn,
+    .danger-btn {
+        flex: 1;
+        justify-content: center;
+    }
+}
+

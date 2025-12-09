@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>树结构</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* 调试面板样式 */
+        #debug-panel {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            max-height: 200px;
+            background-color: rgba(0, 0, 0, 0.8);
+            color: #fff;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 12px;
+            z-index: 9999;
+            display: none;
+        }
+        #debug-logs {
+            padding: 10px;
+            margin: 0;
+            list-style-type: none;
+        }
+        #debug-logs li {
+            padding: 2px 0;
+            border-bottom: 1px solid #333;
+        }
+        #debug-logs .error {
+            color: #ff5252;
+        }
+        #debug-logs .warn {
+            color: #ffb74d;
+        }
+        #debug-logs .info {
+            color: #81c784;
+        }
+        #debug-toggle {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            z-index: 10000;
+            background-color: #2c3e50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 5px 10px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- 侧边导航 -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h1>导航系统管理</h1>
+            </div>
+            <div class="sidebar-menu">
+                <div class="sidebar-menu-group">
+                    <div class="sidebar-menu-group-title">内容管理</div>
+                    <ul>
+                        <li>
+                            <a href="/api/admin/node">
+                                <i class="fas fa-sitemap"></i> 节点管理
+                            </a>
+                        </li>
+                        <li class="active">
+                            <a href="/api/admin/tree-editor">
+                                <i class="fas fa-project-diagram"></i> 树结构编辑
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="sidebar-menu-group">
+                    <div class="sidebar-menu-group-title">音频管理</div>
+                    <ul>
+                        <li>
+                            <a href="/api/admin/shared-audio">
+                                <i class="fas fa-music"></i> 共享音频
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/api/admin/tts-test">
+                                <i class="fas fa-microphone"></i> TTS测试
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="sidebar-menu-group">
+                    <div class="sidebar-menu-group-title">系统配置</div>
+                    <ul>
+                        <li>
+                            <a href="/api/admin/template">
+                                <i class="fas fa-file-alt"></i> Prompt模板
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/api/admin/history">
+                                <i class="fas fa-database"></i> 日志记录
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="sidebar-menu-group">
+                    <div class="sidebar-menu-group-title">工具</div>
+                    <ul>
+                        <li>
+                            <a href="/test-sip-phone" target="_blank">
+                                <i class="fas fa-phone"></i> 测试SIP电话
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/" target="_blank">
+                                <i class="fas fa-external-link-alt"></i> 查看前台
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="sidebar-footer">
+                <p>© 智能电话导航系统</p>
+            </div>
+        </div>
+
+        <!-- 主内容区域 -->
+        <div class="main-content">
+            <!-- 树结构编辑 -->
+            <div class="tab-content active" id="tree-tab">
+                <div class="content-header">
+                    <h2>树结构编辑</h2>
+                    <div class="tree-actions">
+                        <button id="save-tree-btn" class="primary-btn">
+                            <i class="fas fa-save"></i> 保存修改
+                        </button>
+                        <button id="reset-tree-btn" class="secondary-btn">
+                            <i class="fas fa-undo"></i> 重置
+                        </button>
+                    </div>
+                </div>
+                <div class="content-body">
+                    <div class="tree-editor-container">
+                        <div class="tree-toolbar">
+                            <div class="zoom-controls">
+                                <button id="zoom-in" title="放大">
+                                    <i class="fas fa-search-plus"></i>
+                                </button>
+                                <button id="zoom-out" title="缩小">
+                                    <i class="fas fa-search-minus"></i>
+                                </button>
+                                <button id="zoom-reset" title="重置视图">
+                                    <i class="fas fa-expand"></i>
+                                </button>
+                            </div>
+                            <div class="layout-controls">
+                                <button id="layout-vertical" title="垂直布局" class="active">
+                                    <i class="fas fa-arrows-alt-v"></i>
+                                </button>
+                                <button id="layout-horizontal" title="水平布局">
+                                    <i class="fas fa-arrows-alt-h"></i>
+                                </button>
+                                <button id="layout-radial" title="放射状布局">
+                                    <i class="fas fa-sun"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div id="tree-editor"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 确认删除模态框 -->
+    <div class="modal" id="confirm-modal">
+        <div class="modal-content modal-sm">
+            <div class="modal-header">
+                <h3>确认操作</h3>
+                <button class="close-btn" id="close-confirm-modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p id="confirm-message">确定要执行此操作吗？</p>
+            </div>
+            <div class="modal-footer">
+                <button class="secondary-btn" id="cancel-confirm">取消</button>
+                <button class="danger-btn" id="confirm-action">确认</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 调试面板 -->
+    <div id="debug-panel">
+        <ul id="debug-logs"></ul>
+    </div>
+    <button id="debug-toggle">调试</button>
+    
+    <!-- 脚本引入 -->
+    <script src="https://cdn.jsdelivr.net/npm/cytoscape@3.23.0/dist/cytoscape.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dagre@0.8.5/dist/dagre.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/cytoscape-dagre@2.4.0/cytoscape-dagre.min.js"></script>
+    <script>
+        // 调试工具设置
+        const debugPanel = document.getElementById('debug-panel');
+        const debugLogs = document.getElementById('debug-logs');
+        const debugToggle = document.getElementById('debug-toggle');
+        
+        // 重写console方法以捕获日志
+        const oldConsoleLog = console.log;
+        const oldConsoleWarn = console.warn;
+        const oldConsoleError = console.error;
+        
+        console.log = function() {
+            oldConsoleLog.apply(console, arguments);
+            addDebugLog('info', Array.from(arguments).join(' '));
+        };
+        
+        console.warn = function() {
+            oldConsoleWarn.apply(console, arguments);
+            addDebugLog('warn', Array.from(arguments).join(' '));
+        };
+        
+        console.error = function() {
+            oldConsoleError.apply(console, arguments);
+            addDebugLog('error', Array.from(arguments).join(' '));
+        };
+        
+        function addDebugLog(level, message) {
+            const li = document.createElement('li');
+            li.className = level;
+            li.textContent = `[${level.toUpperCase()}] ${message}`;
+            debugLogs.appendChild(li);
+            debugLogs.scrollTop = debugLogs.scrollHeight;
+        }
+        
+        // 显示/隐藏调试面板
+        debugToggle.addEventListener('click', function() {
+            if (debugPanel.style.display === 'block') {
+                debugPanel.style.display = 'none';
+                debugToggle.textContent = '调试';
+            } else {
+                debugPanel.style.display = 'block';
+                debugToggle.textContent = '隐藏';
+            }
+        });
+        
+        // 确保插件正确注册
+        if (typeof cytoscape !== 'undefined') {
+            console.log('Cytoscape 库已载入');
+            
+            if (typeof cytoscapeDagre !== 'undefined') {
+                try {
+                    console.log('发现 cytoscapeDagre 插件，尝试注册...');
+                    cytoscape.use(cytoscapeDagre);
+                    console.log('Cytoscape Dagre 插件注册成功');
+                    
+                    // 全局暴露 dagre 变量，方便检测
+                    window.dagre = window.dagre || {};
+                    console.log('dagre 变量设置完成');
+                } catch (e) {
+                    console.error('注册 Cytoscape Dagre 插件失败:', e);
+                }
+            } else {
+                console.warn('未找到 cytoscapeDagre 插件');
+            }
+        } else {
+            console.error('未能载入 Cytoscape 库');
+        }
+    </script>
+    <script src="{{ url_for('static', filename='js/simple-tree-editor.js') }}"></script>
+</body>
+</html> 

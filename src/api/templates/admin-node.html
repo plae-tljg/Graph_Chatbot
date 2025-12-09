@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>节点管理</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="admin-container">
+        <!-- 侧边导航 -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h1>导航系统管理</h1>
+            </div>
+            <div class="sidebar-menu">
+                <div class="sidebar-menu-group">
+                    <div class="sidebar-menu-group-title">内容管理</div>
+                    <ul>
+                        <li class="active">
+                            <a href="/api/admin/node">
+                                <i class="fas fa-sitemap"></i> 节点管理
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/api/admin/tree-editor">
+                                <i class="fas fa-project-diagram"></i> 树结构编辑
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="sidebar-menu-group">
+                    <div class="sidebar-menu-group-title">音频管理</div>
+                    <ul>
+                        <li>
+                            <a href="/api/admin/shared-audio">
+                                <i class="fas fa-music"></i> 共享音频
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/api/admin/tts-test">
+                                <i class="fas fa-microphone"></i> TTS测试
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="sidebar-menu-group">
+                    <div class="sidebar-menu-group-title">系统配置</div>
+                    <ul>
+                        <li>
+                            <a href="/api/admin/template">
+                                <i class="fas fa-file-alt"></i> Prompt模板
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/api/admin/history">
+                                <i class="fas fa-database"></i> 日志记录
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="sidebar-menu-group">
+                    <div class="sidebar-menu-group-title">工具</div>
+                    <ul>
+                        <li>
+                            <a href="/test-sip-phone" target="_blank">
+                                <i class="fas fa-phone"></i> 测试SIP电话
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/" target="_blank">
+                                <i class="fas fa-external-link-alt"></i> 查看前台
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="sidebar-footer">
+                <p>© 智能电话导航系统</p>
+            </div>
+        </div>
+
+        <!-- 主内容区域 -->
+        <div class="main-content">
+            <!-- 节点管理与规则编辑 -->
+            <div class="tab-content active" id="nodes-tab">
+                <div class="content-header">
+                    <h2>节点管理与规则编辑</h2>
+                    <button id="add-node-btn" class="primary-btn">
+                        <i class="fas fa-plus"></i> 新增节点
+                    </button>
+                </div>
+                
+                <div class="search-bar">
+                    <input type="text" id="node-search" placeholder="搜索节点...">
+                    <button id="search-btn">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+                
+                <div class="content-body split-layout">
+                    <!-- 左侧：节点管理表格 -->
+                    <div class="split-panel left-panel">
+                        <div class="data-table-container">
+                            <table class="data-table" id="nodes-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>名称</th>
+                                        <th>描述</th>
+                                        <th>类型</th>
+                                        <th>电话</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- 节点数据将通过JavaScript动态加载 -->
+                                    <tr class="loading-row">
+                                        <td colspan="6">
+                                            <div class="loading-spinner">
+                                                <i class="fas fa-spinner fa-spin"></i> 加载中...
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- 右侧：规则编辑区域 -->
+                    <div class="split-panel right-panel">
+                        <div class="rules-panel">
+                            <div class="rules-header">
+                                <h3 id="selected-node-title">请选择节点以查看规则</h3>
+                                <button id="add-rule-btn" class="primary-btn" disabled>
+                                    <i class="fas fa-plus"></i> 新增规则
+                                </button>
+                            </div>
+                            <div class="rules-content" id="rules-list">
+                                <div class="empty-state">
+                                    <i class="fas fa-info-circle"></i>
+                                    <p>请从左侧选择一个节点以查看和编辑其规则</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 示例答案管理面板 -->
+                        <div class="rules-panel" style="margin-top: 20px;">
+                            <div class="rules-header">
+                                <h3>示例答案</h3>
+                                <button id="add-example-answer-btn" class="primary-btn" disabled>
+                                    <i class="fas fa-plus"></i> 新增示例答案
+                                </button>
+                            </div>
+                            <div class="rules-content" id="example-answers-list">
+                                <div class="empty-state">
+                                    <i class="fas fa-info-circle"></i>
+                                    <p>请从左侧选择一个节点以查看和编辑其示例答案</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 节点编辑窗口 -->
+    <div class="modal" id="node-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">新增节点</h3>
+                <button class="close-btn" id="close-modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="node-form">
+                    <input type="hidden" id="node-id">
+                    
+                    <div class="form-group">
+                        <label for="node-name">节点名称 <span class="required">*</span></label>
+                        <input type="text" id="node-name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="node-description">描述 <span class="required">*</span></label>
+                        <textarea id="node-description" rows="3" required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="node-type">节点类型</label>
+                        <select id="node-type">
+                            <option value="ordinary">普通节点</option>
+                            <option value="contact_request">联系请求节点</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="node-phone">联系电话</label>
+                        <input type="text" id="node-phone">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="node-keywords">关键词（以逗号分隔）</label>
+                        <input type="text" id="node-keywords">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="node-standard-response">标准回复 <span class="required">*</span></label>
+                        <textarea id="node-standard-response" rows="3" required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="node-additional-response">附加回复</label>
+                        <textarea id="node-additional-response" rows="3"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="node-confirmation-response">确认提示</label>
+                        <textarea id="node-confirmation-response" rows="3"></textarea>
+                    </div>
+                    
+                    <div class="form-group" id="audio-generation-group" style="display: none;">
+                        <label>音频管理</label>
+                        <div class="audio-generation-controls">
+                            <button type="button" class="primary-btn" id="open-audio-management-btn">
+                                <i class="fas fa-volume-up"></i> 管理节点文本音频
+                            </button>
+                            <button type="button" class="primary-btn" id="open-node-name-audio-management-btn">
+                                <i class="fas fa-microphone"></i> 管理节点名称音频
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="secondary-btn" id="cancel-node">取消</button>
+                <button class="primary-btn" id="save-node">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 删除确认窗口 -->
+    <div class="modal" id="confirm-modal">
+        <div class="modal-content modal-sm">
+            <div class="modal-header">
+                <h3>确认操作</h3>
+                <button class="close-btn" id="close-confirm-modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p id="confirm-message">确定要执行此操作吗？</p>
+            </div>
+            <div class="modal-footer">
+                <button class="secondary-btn" id="cancel-confirm">取消</button>
+                <button class="danger-btn" id="confirm-action">确认</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 音频管理窗口 -->
+    <div class="modal" id="audio-management-modal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h3>音频管理</h3>
+                <button class="close-btn" id="close-audio-modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="audio-management-container">
+                    <div class="form-group">
+                        <label for="audio-source-text">原始书面文本</label>
+                        <textarea id="audio-source-text" rows="3" readonly class="readonly-textarea"></textarea>
+                    </div>
+                    <!-- 文字编辑区 -->
+                    <div class="form-group">
+                        <label for="audio-text-input">生成音频的文字 <span class="required">*</span></label>
+                        <textarea id="audio-text-input" rows="4" placeholder="请输入要生成音频的文字..."></textarea>
+                    </div>
+                    <!-- 音色选择 -->
+                    <div class="form-group">
+                        <label for="audio-voice-select">音色选择</label>
+                        <select id="audio-voice-select" class="form-control">
+                            <option value="">加载中...</option>
+                        </select>
+                    </div>
+                    
+                    <!-- 生成按钮与状态 -->
+                    <div class="audio-generate-section">
+                        <button type="button" class="secondary-btn" id="save-audio-text-btn">
+                            <i class="fas fa-save"></i> 保存文字
+                        </button>
+                        <button type="button" class="primary-btn" id="generate-audio-btn">
+                            <i class="fas fa-volume-up"></i> 生成音频
+                        </button>
+                        <span id="audio-generate-status" class="audio-status"></span>
+                    </div>
+                    
+                    <!-- 音频播放器 -->
+                    <div class="audio-player-section">
+                        <label>音频播放器</label>
+                        <audio id="audio-player" controls style="width: 100%; margin-top: 8px;">
+                            您的浏览器不支持音频播放。
+                        </audio>
+                    </div>
+                    
+                    <!-- 版本列表 -->
+                    <div class="audio-versions-section">
+                        <label>音频版本列表</label>
+                        <div id="audio-versions-list" class="audio-versions-list">
+                            <!-- 版本列表将在这里动态加载 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="secondary-btn" id="close-audio-management">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 节点名称音频管理窗口 -->
+    <div class="modal" id="node-name-audio-modal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h3>管理节点名称音频</h3>
+                <button class="close-btn" id="close-node-name-audio-modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="node-name-audio-container">
+                    <div class="form-group">
+                        <label>批量操作</label>
+                        <button type="button" class="primary-btn" id="batch-generate-node-name-audio-btn">
+                            <i class="fas fa-magic"></i> 批量生成所有节点名称音频
+                        </button>
+                        <span id="batch-generate-status" class="audio-status"></span>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>节点列表</label>
+                        <div class="node-list-container" style="max-height: 400px; overflow-y: auto;">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>节点名称</th>
+                                        <th>状态</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="node-name-audio-list">
+                                    <!-- 节点列表将在这里动态加载 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- TTS生成区域（单节点模式显示） -->
+                    <div class="form-group" id="node-name-audio-tts-section" style="display: none;">
+                        <label for="node-name-audio-text-input">要生成音频的文字 <span class="required">*</span></label>
+                        <input type="text" id="node-name-audio-text-input" placeholder="请输入节点名称文字..." class="form-control">
+                        <small class="form-hint">默认使用节点名称，可自定义修改</small>
+                    </div>
+                    <div class="form-group" id="node-name-audio-voice-section" style="display: none;">
+                        <label for="node-name-audio-voice-select">音色选择</label>
+                        <select id="node-name-audio-voice-select" class="form-control">
+                            <option value="">加载中...</option>
+                        </select>
+                    </div>
+                    <div class="audio-generate-section" id="node-name-audio-generate-section" style="display: none;">
+                        <button type="button" class="primary-btn" id="generate-node-name-audio-btn">
+                            <i class="fas fa-volume-up"></i> 生成音频
+                        </button>
+                        <span id="node-name-audio-generate-status" class="audio-status"></span>
+                    </div>
+                    
+                    <!-- 音频播放器 -->
+                    <div class="audio-player-section">
+                        <label>音频播放器</label>
+                        <audio id="node-name-audio-player" controls style="width: 100%; margin-top: 8px;">
+                            您的浏览器不支持音频播放。
+                        </audio>
+                    </div>
+                    
+                    <!-- 版本列表 -->
+                    <div class="audio-versions-section">
+                        <label>音频版本列表</label>
+                        <div id="node-name-audio-versions-list" class="audio-versions-list">
+                            <!-- 版本列表将在这里动态加载 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="secondary-btn" id="close-node-name-audio-management">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 规则编辑窗口 -->
+    <div class="modal" id="rule-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="rule-modal-title">新增规则</h3>
+                <button class="close-btn" id="close-rule-modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="rule-form">
+                    <input type="hidden" id="rule-id">
+                    <input type="hidden" id="rule-node-id">
+                    <input type="hidden" id="rule-parent-node-id">
+                    <div class="form-group">
+                        <label for="rule-type-select">规则类型</label>
+                        <select id="rule-type-select" class="form-control" onchange="updateRuleTypeSelection()">
+                            <option value="general">通用规则（适用于所有父节点）</option>
+                            <option value="specific">针对特定父节点的规则</option>
+                        </select>
+                        <small class="form-hint" id="rule-type-hint">通用规则将应用于所有使用此节点作为子节点的父节点</small>
+                    </div>
+                    <div class="form-group" id="rule-parent-select-group" style="display: none;">
+                        <label for="rule-parent-node-select">选择父节点 <span class="required">*</span></label>
+                        <select id="rule-parent-node-select" class="form-control">
+                            <option value="">加载中...</option>
+                        </select>
+                        <small class="form-hint">选择为哪个父节点创建特定规则</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="rule-content">规则内容 <span class="required">*</span></label>
+                        <textarea id="rule-content" rows="5" required placeholder="请输入规则内容..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="secondary-btn" id="cancel-rule">取消</button>
+                <button class="primary-btn" id="save-rule">保存</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 示例答案编辑窗口 -->
+    <div class="modal" id="example-answer-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="example-answer-modal-title">新增示例答案</h3>
+                <button class="close-btn" id="close-example-answer-modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="example-answer-form">
+                    <input type="hidden" id="example-answer-id">
+                    <input type="hidden" id="example-answer-node-id">
+                    <div class="form-group">
+                        <label for="example-answer-input-text">输入文本 <span class="required">*</span></label>
+                        <input type="text" id="example-answer-input-text" required placeholder="例如：技术支持北京分部">
+                        <small class="form-hint">用户查询或输入的文本</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="example-answer-output-text">输出文本 <span class="required">*</span></label>
+                        <input type="text" id="example-answer-output-text" required placeholder="例如：查询各院校电话">
+                        <small class="form-hint">LLM应返回的答案文本，将用于系统提示中帮助LLM理解预期输出格式</small>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="secondary-btn" id="cancel-example-answer">取消</button>
+                <button class="primary-btn" id="save-example-answer">保存</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 脚本引入 -->
+    <script type="module" src="{{ url_for('static', filename='js/admin-node.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='js/example-answer-management.js') }}"></script>
+</body>
+</html> 

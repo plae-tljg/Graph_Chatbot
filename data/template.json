@@ -1,0 +1,70 @@
+{
+    "node_types": {
+        "general_classification": "general_classification",
+        "contact_request": "contact_request",
+        "reconfirm_yes_no": "reconfirm_yes_no"
+    },
+    "variables": {
+        "CONTACT_REQUEST_NEED": "需要专人联系",
+        "CONTACT_REQUEST_NOT_NEED": "不需要专人联系",
+        "CONTACT_REQUEST_UNRELATED": "无关上述",
+        "POSITIVE_RESPONSE": "是",
+        "NEGATIVE_RESPONSE": "否",
+        "REPEAT_OPTION": "重复播放"
+    },
+    "unrelated_settings": {
+        "UNRELATED_OPTION": "无关上述",
+        "UNRELATED_STRING": "- 无关上述：以上都不是。\n\n",
+        "UNRELATED_RULE": "以上类别都不符合时使用"
+    },
+    "repeat_settings": {
+        "REPEAT_OPTION": "重复播放",
+        "REPEAT_STRING": "- 重复播放：重复播放当前节点的音频。\n\n",
+        "REPEAT_RULE": "当用户表示未听清楚或需要重复播放音频时使用",
+        "REPEAT_KEYWORDS": "重复、再说一次、再播一次、听不清楚、没听清楚、再说一遍、可以重复、可以重复一下"
+    },
+    "reserved_placeholders": {
+        "PROMPT_CHOICE": "{{prompt_choice}}",
+        "PROMPT_SYNONYMS": "{{prompt_synonyms}}",
+        "PROMPT_ASSIST": "{{prompt_assist}}",
+        "EXAMPLE_ANSWER": "{{example_answer}}",
+        "QUERY": "{{query}}",
+        "ORIGINAL_QUERY": "{{original_query}}",
+        "ASR_SUGGESTIONS": "{{asr_suggestions}}",
+        "CONTEXT": "{{context}}",
+        "SYSTEM_GRAMMAR": "{{system_grammar}}",
+        "GRAMMAR_CONDITION": "{{grammar_condition}}",
+        "CLASSIFICATION": "{{classification}}",
+        "OUTPUT_FORMAT": "{{output_format}}",
+        "EXAMPLES": "{{examples}}",
+        "EXTRA_RULES": "{{extra_rules}}",
+        "OPTIONS_NAME": "{{options_name}}",
+        "OPTIONS_KEYWORDS": "{{options_keywords}}",
+        "OPTIONS_RULES": "{{options_rules}}"
+    },
+    "general_template": {
+        "OPTIONS": "{{options_name}}\n - 关键字：{{options_keywords}}\n - 规则：{{options_rules}}\n\n",
+        "OUTPUT_FORMAT": "**输出格式**\n- 必须使用JSON格式\n- 例如：{\"type\": \"{{example_answer}}\"}\n- 不要添加任何解释或额外文字"
+    },
+    "general_classification": {
+        "LLM_PROMPT": "{{query}}",
+        "SYSTEM_PROMPT": "你是一个严格的分类助手。你的任务是将用户查询分类为以下几个类别之一。\n\n**分类规则**\n{{classification}}\n\n**重要提示**：\n- 用户查询可能包含ASR（语音识别）错误或模糊文本（这通常是ASR识别问题，特别是英语缩写词可能被识别为其他发音）\n- 即使查询看起来不完整或难以理解，也要专注于提取有用信息：\n  * 地理位置信息（如地名、分支机构位置：北京、上海、广州、深圳、杭州等）\n  * 机构名称（如公司、部门名称：技术支持、产品咨询、订单服务等）\n  * 关键词（如「服务」、「咨询」、「问题」、「订单」等）\n- **常见机构名称同义词**：\n  * 技术支持（技术、故障、问题、帮助）\n  * 产品咨询（产品、商品、功能、价格）\n  * 订单服务（订单、退换货、物流、配送）\n  * 账户管理（账户、密码、会员、登录）\n- **关键判断原则**：\n  * 如果规则要求同时满足多个条件（如「需同时满足两个要求」），必须严格检查所有条件是否都满足，否则应归类为「无关上述」\n- 根据这些有用信息进行分类\n\n{{output_format}}\n\n{{examples}}",
+        "GRAMMAR": "root ::= \"{\" ws \"\\\"entity\\\"\" ws \":\" ws string ws \"}\"\nstring ::= {{grammar_condition}}\nws ::= [ \\t\\n]*",
+        "SYNONYMS": "注意用户可能使用以下同义词，缩写或简称：\n{{prompt_synonyms}}",
+        "ASSIST": "仅根据查询内容本身归类。\n\n用户查询: {{query}}\n{{original_query}}\n\n请以JSON格式回答，例如：{\"type\": \"{{example_answer}}\"}\n\n分类结果:"
+    },
+    "contact_request": {
+        "LLM_PROMPT": "{{query}}",
+        "SYSTEM_PROMPT": "你是一个严格的分类助手。你的任务是将用户查询分类为以下几个类别之一。\n\n**分类规则**\n{{classification}}\n\n**重要提示**：\n- 优先级规则：如果用户要求重复播放音频，必须判断为「无关上述」（最高优先级）\n- 简单的肯定回答（如「嗯」、「是」、「对」、「好」）应优先判断为「需要专人联系」\n- 根据查询内容和关键词进行分类\n\n{{output_format}}",
+        "GRAMMAR": "root ::= \"{\" ws \"\\\"type\\\"\" ws \":\" ws string ws \"}\"\nstring ::= \"\\\"需要专人联系\\\"\" | \"\\\"不需要专人联系\\\"\" | \"\\\"无关上述\\\"\"\nws ::= [ \\t\\n]*",
+        "SYNONYMS": "注意用户可能使用以下同义词，缩写或简称：\n- 联系/联络/找/回电/打电话\n- 是/对/好/对啊/是的/没错/嗯/行/可以/OK\n- 不用/不需要/不用了\n- 重复/再说一次/再播一次/听不清楚/没听清楚",
+        "ASSIST": "仅根据查询内容本身判断是否需要专人联系。特别注意：\n1. 简单的肯定回答（如「嗯」、「是」、「对」、「好」）应优先判断为「需要专人联系」\n2. 如果用户要求重复播放音频（如「重复」、「再说一次」、「听不清楚」等），必须判断为「无关上述」\n\n请以JSON格式回答，例如：{\"type\": \"需要专人联系\"}\n\n用户查询: {{query}}\n\n判断结果:"
+    },
+    "reconfirm_yes_no": {
+        "LLM_PROMPT": "{{query}}",
+        "SYSTEM_PROMPT": "你是一个严格的确认助手。你的任务是判断用户是否认同我们的理解。\n\n**分类规则**\n认同/是的情况：\n- 对、是的、没错\n- 就是这样、正确\n- 确实如此、你说得对\n- 我就是这个意思等\n\n否定/否的情况：\n- 不对、错了、不是\n- 不准确、理解错了\n- 不是这样、你搞错了等\n\n我们的分析结果: {{context}}\n\n{{output_format}}",
+        "GRAMMAR": "root ::= \"{\" ws \"\\\"type\\\"\" ws \":\" ws string ws \"}\"\nstring ::= \"\\\"是\\\"\" | \"\\\"否\\\"\" | \"\\\"无关上述\\\"\"\nws ::= [ \\t\\n]*",
+        "SYNONYMS": "注意用户可能使用以下同义词，缩写或简称：\n- 是/对/没错/正确/确实\n- 否/不对/错了/不是/不准确",
+        "ASSIST": "仅根据用户回复判断是否认同我们的理解。\n\n请以JSON格式回答，例如：{\"type\": \"是\"}\n\n用户查询: {{query}}\n\n判断结果:"
+    }
+}

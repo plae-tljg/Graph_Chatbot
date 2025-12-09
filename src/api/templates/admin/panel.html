@@ -1,0 +1,220 @@
+<!-- 规则管理模态框 -->
+<div class="modal fade" id="rulesModal" tabindex="-1" aria-labelledby="rulesModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="rulesModalLabel">节点规则管理</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <button class="btn btn-primary" onclick="addNewRule()">
+                        <i class="bi bi-plus-circle"></i> 添加规则
+                    </button>
+                </div>
+                <div id="rulesList" class="list-group">
+                    <!-- 规则列表将在这里动态生成 -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 规则编辑模态框 -->
+<div class="modal fade" id="ruleEditModal" tabindex="-1" aria-labelledby="ruleEditModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="ruleEditModalLabel">编辑规则</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="ruleEditForm">
+                    <input type="hidden" id="ruleId">
+                    <input type="hidden" id="ruleNodeId">
+                    <div class="mb-3">
+                        <label for="ruleContent" class="form-label">规则内容</label>
+                        <textarea class="form-control" id="ruleContent" rows="3" required></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-primary" onclick="saveRule()">保存</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// 规则管理相关函数
+let currentRulesNodeId = null;
+
+function showRulesModal(nodeId) {
+    currentRulesNodeId = nodeId;
+    const modal = new bootstrap.Modal(document.getElementById('rulesModal'));
+    loadNodeRules(nodeId);
+    modal.show();
+}
+
+function loadNodeRules(nodeId) {
+    fetch(`/api/admin/rules/${nodeId}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                displayRules(data.rules);
+            } else {
+                showError('加载规则失败: ' + data.error);
+            }
+        })
+        .catch(error => {
+            showError('加载规则失败: ' + error);
+        });
+}
+
+function displayRules(rules) {
+    const rulesList = document.getElementById('rulesList');
+    rulesList.innerHTML = '';
+    
+    if (rules.length === 0) {
+        rulesList.innerHTML = '<div class="text-center text-muted">暂无规则</div>';
+        return;
+    }
+    
+    rules.forEach(rule => {
+        const ruleItem = document.createElement('div');
+        ruleItem.className = 'list-group-item d-flex justify-content-between align-items-center';
+        ruleItem.innerHTML = `
+            <div class="rule-content">${rule.rule}</div>
+            <div class="btn-group">
+                <button class="btn btn-sm btn-outline-primary" onclick="editRule(${rule.rule_id}, '${rule.rule.replace(/'/g, "\\'")}')">
+                    <i class="bi bi-pencil"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-danger" onclick="deleteRule(${rule.rule_id})">
+                    <i class="bi bi-trash"></i>
+                </button>
+            </div>
+        `;
+        rulesList.appendChild(ruleItem);
+    });
+}
+
+function addNewRule() {
+    document.getElementById('ruleId').value = '';
+    document.getElementById('ruleNodeId').value = currentRulesNodeId;
+    document.getElementById('ruleContent').value = '';
+    document.getElementById('ruleEditModalLabel').textContent = '添加规则';
+    
+    const modal = new bootstrap.Modal(document.getElementById('ruleEditModal'));
+    modal.show();
+}
+
+function editRule(ruleId, ruleContent) {
+    document.getElementById('ruleId').value = ruleId;
+    document.getElementById('ruleNodeId').value = currentRulesNodeId;
+    document.getElementById('ruleContent').value = ruleContent;
+    document.getElementById('ruleEditModalLabel').textContent = '编辑规则';
+    
+    const modal = new bootstrap.Modal(document.getElementById('ruleEditModal'));
+    modal.show();
+}
+
+function saveRule() {
+    const ruleId = document.getElementById('ruleId').value;
+    const nodeId = document.getElementById('ruleNodeId').value;
+    const ruleContent = document.getElementById('ruleContent').value;
+    
+    if (!ruleContent.trim()) {
+        showError('规则内容不能为空');
+        return;
+    }
+    
+    const url = ruleId ? `/api/admin/rules/${ruleId}` : '/api/admin/rules';
+    const method = ruleId ? 'PUT' : 'POST';
+    
+    fetch(url, {
+        method: method,
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            node_id: nodeId,
+            rule: ruleContent
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            bootstrap.Modal.getInstance(document.getElementById('ruleEditModal')).hide();
+            loadNodeRules(currentRulesNodeId);
+            showSuccess(ruleId ? '规则更新成功' : '规则添加成功');
+        } else {
+            showError(data.error);
+        }
+    })
+    .catch(error => {
+        showError('保存规则失败: ' + error);
+    });
+}
+
+function deleteRule(ruleId) {
+    if (!confirm('确定要删除这条规则吗？')) {
+        return;
+    }
+    
+    fetch(`/api/admin/rules/${ruleId}`, {
+        method: 'DELETE'
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            loadNodeRules(currentRulesNodeId);
+            showSuccess('规则删除成功');
+        } else {
+            showError(data.error);
+        }
+    })
+    .catch(error => {
+        showError('删除规则失败: ' + error);
+    });
+}
+
+// 在节点操作按钮中添加规则管理按钮
+function updateNodeActions(nodeId) {
+    const actionsHtml = `
+        <div class="btn-group">
+            <button class="btn btn-sm btn-outline-primary" onclick="editNode(${nodeId})">
+                <i class="bi bi-pencil"></i>
+            </button>
+            <button class="btn btn-sm btn-outline-info" onclick="showRulesModal(${nodeId})">
+                <i class="bi bi-list-check"></i>
+            </button>
+            <button class="btn btn-sm btn-outline-danger" onclick="deleteNode(${nodeId})">
+                <i class="bi bi-trash"></i>
+            </button>
+        </div>
+    `;
+    return actionsHtml;
+}
+</script>
+
+<style>
+.rule-content {
+    flex-grow: 1;
+    margin-right: 1rem;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+#rulesList .list-group-item {
+    padding: 0.75rem 1rem;
+}
+
+#rulesList .btn-group {
+    flex-shrink: 0;
+}
+
+#ruleContent {
+    font-family: monospace;
+}
+</style> 

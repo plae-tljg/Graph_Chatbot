@@ -1,0 +1,184 @@
+{
+  "test_cases": [
+    {
+      "name": "错误案例1: 再说一次 -> 在说一次",
+      "input": "再说一次",
+      "expected_not": ["在说一次"],
+      "expected": "再说一次",
+      "description": "短文本不应被错误校正为同音字",
+      "category": "wrong_correction"
+    },
+    {
+      "name": "错误案例2: 杭州 -> 航州",
+      "input": "杭州",
+      "expected_not": ["航州"],
+      "expected": "杭州",
+      "description": "正确的地名不应被错误校正",
+      "category": "wrong_correction"
+    },
+    {
+      "name": "测试案例3: 我想找技术支持杭州分部",
+      "input": "我想找技术支持杭州分部",
+      "expected_not": ["航州"],
+      "description": "包含'杭州'的文本不应被错误校正",
+      "category": "wrong_correction"
+    },
+    {
+      "name": "正常案例1: I-T -> IT",
+      "input": "I-T",
+      "expected": "IT",
+      "description": "英语缩写词校正",
+      "category": "correct_correction"
+    },
+    {
+      "name": "错误案例4: i提 -> IT",
+      "input": "i提",
+      "expected": "IT",
+      "description": "英语缩写词混合中文误识别校正",
+      "category": "correct_correction"
+    },
+    {
+      "name": "错误案例5: 我想问 i提部门",
+      "input": "我想问 i提部门",
+      "expected": "IT",
+      "expected_not": ["i提"],
+      "description": "文本中包含英语缩写词混合中文误识别",
+      "category": "correct_correction"
+    },
+    {
+      "name": "错误案例6: 技术支分步 -> 技术支持分部",
+      "input": "技术支分步",
+      "expected": "技术支持分部",
+      "description": "短语同音字误识别校正",
+      "category": "correct_correction"
+    },
+    {
+      "name": "错误案例7: 我想找技术支分步",
+      "input": "我想找技术支分步",
+      "expected": "技术支持分部",
+      "expected_not": ["技术支分步"],
+      "description": "文本中包含短语同音字误识别",
+      "category": "correct_correction"
+    },
+    {
+      "name": "正常案例2: 北京",
+      "input": "北京",
+      "expected": "北京",
+      "description": "正确的地名应保持原样",
+      "category": "correct_correction"
+    },
+    {
+      "name": "错误案例8: 我想找艾提分部",
+      "input": "我想知道艾提杭州分部",
+      "expected": "IT",
+      "description": "短语误识别校正",
+      "category": "correct_correction"
+    },
+    {
+      "name": "新错误案例1: 产品咨询中心 -> 产品专询中心",
+      "input": "我想问产品咨询中心的电话号码",
+      "expected": "产品咨询中心",
+      "expected_not": ["产品专询中心", "专询"],
+      "description": "正确的机构名不应被错误校正",
+      "category": "wrong_correction"
+    },
+    {
+      "name": "新错误案例2: 订单服务中心 -> 订单服中心",
+      "input": "你好我想问一下订单服务中心啊",
+      "expected_not": ["订单服中心"],
+      "description": "订单服务中心不应被错误校正",
+      "category": "wrong_correction"
+    },
+    {
+      "name": "新错误案例3: 技术支持该同我分部",
+      "input": "帮我问技术支持该同我分部",
+      "expected": "技术支持",
+      "description": "技术支持误识别校正",
+      "category": "correct_correction"
+    },
+    {
+      "name": "新错误案例4: 本科以上",
+      "input": "我想问本科以上学历的课程",
+      "expected": "本科",
+      "expected_not": ["本课"],
+      "description": "本科学历误识别校正",
+      "category": "correct_correction"
+    },
+    {
+      "name": "新错误案例5: 技术支持",
+      "input": "我想找技术支持部门",
+      "expected": "技术支持",
+      "description": "技术支持误识别校正",
+      "category": "correct_correction"
+    },
+    {
+      "name": "新错误案例6: 技术支持情伊分部",
+      "input": "我想知道技术支持情伊分部",
+      "expected": "技术支持",
+      "description": "技术支持误识别校正",
+      "category": "correct_correction"
+    },
+    {
+      "name": "新错误案例7: 产品咨询 -> 产品专询",
+      "input": "我想咨询产品专询部门",
+      "expected": "产品咨询",
+      "expected_not": ["产品专询"],
+      "description": "产品咨询同音字误识别校正",
+      "category": "correct_correction"
+    },
+    {
+      "name": "新错误案例8: 财进服务中心",
+      "input": "我想问财进服务中心",
+      "expected": "产品服务中心",
+      "description": "产品服务中心误识别校正",
+      "category": "correct_correction"
+    },
+    {
+      "name": "新错误案例9: 上海分部",
+      "input": "我想找上海分部",
+      "expected": "上海",
+      "expected_not": ["上还"],
+      "description": "上海地名误识别校正",
+      "category": "correct_correction"
+    },
+    {
+      "name": "新错误案例10: 深圳 -> 深正",
+      "input": "我想问深圳分部的联系方式",
+      "expected": "深圳",
+      "expected_not": ["深正"],
+      "description": "深圳地名不应被错误校正",
+      "category": "wrong_correction"
+    },
+    {
+      "name": "新错误案例11: API -> A P I",
+      "input": "我想问API接口的问题",
+      "expected": "API",
+      "expected_not": ["A P I", "a p i"],
+      "description": "API缩写词不应被拆分",
+      "category": "wrong_correction"
+    },
+    {
+      "name": "新错误案例12: CRM系统",
+      "input": "我想了解CRM系统的功能",
+      "expected": "CRM",
+      "description": "CRM缩写词校正",
+      "category": "correct_correction"
+    },
+    {
+      "name": "新错误案例13: 订单服务 -> 订单服物",
+      "input": "我想问订单服物的问题",
+      "expected": "订单服务",
+      "expected_not": ["订单服物"],
+      "description": "订单服务同音字误识别校正",
+      "category": "correct_correction"
+    },
+    {
+      "name": "新错误案例14: 账户管理 -> 账户管里",
+      "input": "我想咨询账户管里的问题",
+      "expected": "账户管理",
+      "expected_not": ["账户管里"],
+      "description": "账户管理同音字误识别校正",
+      "category": "correct_correction"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "sipServerIp": "192.168.8.108",
+  "sipWebSocketPort": 8088,
+  "sipExtension": "3000",
+  "sipPassword": "password",
+  "targetExtension": "6003",
+  "secureWebSocket": false,
+  "webSocketPath": "ws"
+}
+

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <title>Test SIP Phone</title>
+  <link rel="stylesheet" type="text/css" href="./test_sip_phone.css">
+</head>
+
+<body>
+  <div class="app-shell">
+    <header class="hero">
+      <div class="hero__text">
+        <p class="eyebrow">SIP.js SimpleUser</p>
+        <h1>Outbound Call Console</h1>
+        <div class="subtitle tagline">
+          <div class="tagline__row">
+            <span class="label">WebSocket</span>
+            <span class="badge" id="server"></span>
+          </div>
+          <div class="tagline__row">
+            <span class="label">目標 URI</span>
+            <span class="badge badge--target" id="target"></span>
+          </div>
+        </div>
+      </div>
+      <div class="hero__actions">
+        <button id="connect" class="btn btn--primary" disabled>連線</button>
+        <button id="disconnect" class="btn btn--ghost" disabled>中斷</button>
+      </div>
+    </header>
+
+    <main class="grid">
+      <section class="card wide">
+        <div class="card__header">
+          <div>
+            <p class="eyebrow">通話控制</p>
+            <h2>Call Controls</h2>
+          </div>
+          <div class="pill pill--idle" id="call-state">Idle</div>
+        </div>
+        <div class="controls-row">
+          <button id="call" class="btn btn--success" disabled>撥號</button>
+          <button id="hangup" class="btn btn--danger" disabled>掛斷</button>
+          <label class="toggle">
+            <input type="checkbox" id="hold" disabled />
+            <span>保持</span>
+          </label>
+          <label class="toggle">
+            <input type="checkbox" id="mute" disabled />
+            <span>靜音</span>
+          </label>
+        </div>
+        <div class="target-editor">
+          <label for="targetExtensionInput">目標分機</label>
+          <input id="targetExtensionInput" type="text" inputmode="numeric" placeholder="輸入分機或服務碼" />
+          <small>呼叫前可即時修改；不輸入則使用 config.json 預設值。</small>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card__header">
+          <div>
+            <p class="eyebrow">遠端音訊</p>
+            <h2>Remote Audio</h2>
+          </div>
+        </div>
+        <audio id="remoteAudio" controls>
+          <p>Your browser doesn't support HTML5 audio.</p>
+        </audio>
+      </section>
+
+      <section class="card">
+        <div class="card__header">
+          <div>
+            <p class="eyebrow">DTMF 鍵盤</p>
+            <h2>Send Tones</h2>
+          </div>
+        </div>
+        <div class="dtmf-readout">
+          <span class="label">DTMF</span>
+          <span class="pill pill--idle" id="dtmf">--</span>
+        </div>
+        <div class="keypad-grid">
+          <button class="keypad keypad__key" disabled>1</button>
+          <button class="keypad keypad__key" disabled>2</button>
+          <button class="keypad keypad__key" disabled>3</button>
+          <button class="keypad keypad__key" disabled>4</button>
+          <button class="keypad keypad__key" disabled>5</button>
+          <button class="keypad keypad__key" disabled>6</button>
+          <button class="keypad keypad__key" disabled>7</button>
+          <button class="keypad keypad__key" disabled>8</button>
+          <button class="keypad keypad__key" disabled>9</button>
+          <button class="keypad keypad__key" disabled>*</button>
+          <button class="keypad keypad__key" disabled>0</button>
+          <button class="keypad keypad__key" disabled>#</button>
+        </div>
+        <p class="hint">通話進行中可按鍵，訊號會即時送出。</p>
+      </section>
+    </main>
+  </div>
+
+  <script src="./dist/test_sip_phone.js"
+    onerror="alert('請先在專案根目錄執行 build，再開啟此頁面。')">
+  </script>
+  <script>
+    const callStatePill = document.getElementById("call-state");
+    if (callStatePill) {
+      const originalLog = console.log;
+      console.log = (...args) => {
+        if (args[0]?.includes("Call created")) {
+          callStatePill.textContent = "Dialing";
+          callStatePill.className = "pill pill--dialing";
+        } else if (args[0]?.includes("Call answered")) {
+          callStatePill.textContent = "In Call";
+          callStatePill.className = "pill pill--active";
+        } else if (args[0]?.includes("Call hangup")) {
+          callStatePill.textContent = "Idle";
+          callStatePill.className = "pill pill--idle";
+        }
+        originalLog.apply(console, args);
+      };
+    }
+  </script>
+</body>
+
+</html>
+

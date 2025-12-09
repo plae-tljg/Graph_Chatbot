@@ -1,0 +1,486 @@
+{
+    "node_list": {
+        "1": {
+            "name": "智能客服中心",
+            "description": "智能客服系统主入口",
+            "phone": "",
+            "node_type": "",
+            "keywords": [
+                "客服",
+                "帮助",
+                "咨询",
+                "服务",
+                "支持"
+            ],
+            "standard_response": "欢迎致电智能客服中心。",
+            "additional_response": "请问有什么可以帮到您呢？",
+            "confirmation_response": "请问有什么可以帮到您呢？",
+            "next_node": [
+                "2",
+                "3",
+                "4",
+                "5"
+            ],
+            "rules": [],
+            "example_answers": []
+        },
+        "2": {
+            "name": "产品咨询",
+            "description": "提供产品信息、功能说明、价格查询等服务",
+            "phone": "400-123-4567",
+            "node_type": "",
+            "keywords": [
+                "产品",
+                "商品",
+                "功能",
+                "价格",
+                "规格",
+                "咨询"
+            ],
+            "standard_response": "我们提供多种产品咨询服务，包括产品功能介绍、价格查询、规格说明等。您可以访问我们的官方网站 www.example.com/products 了解更多详情。产品咨询热线：400-123-4567。",
+            "additional_response": "产品咨询热线是400-123-4567，工作时间为周一至周五9:00-18:00。",
+            "confirmation_response": "产品咨询热线是400-123-4567，请问还有其他需要帮助的吗？",
+            "next_node": [],
+            "rules": [],
+            "example_answers": []
+        },
+        "3": {
+            "name": "技术支持",
+            "description": "提供技术问题解答、故障排查、使用指导等服务",
+            "phone": "",
+            "node_type": "",
+            "keywords": [
+                "技术",
+                "故障",
+                "问题",
+                "帮助",
+                "使用",
+                "安装"
+            ],
+            "standard_response": "我们提供技术支持服务，包括问题解答、故障排查、使用指导等。",
+            "additional_response": "请选择您需要的技术支持类型。",
+            "confirmation_response": "请选择您需要的技术支持类型。",
+            "next_node": [
+                "6",
+                "7",
+                "8"
+            ],
+            "rules": [],
+            "example_answers": []
+        },
+        "4": {
+            "name": "订单服务",
+            "description": "提供订单查询、退换货、物流跟踪等服务",
+            "phone": "",
+            "node_type": "",
+            "keywords": [
+                "订单",
+                "退换货",
+                "物流",
+                "配送",
+                "退款"
+            ],
+            "standard_response": "我们提供订单相关服务，包括订单查询、退换货处理、物流跟踪等。",
+            "additional_response": "请选择您需要的订单服务类型。",
+            "confirmation_response": "请选择您需要的订单服务类型。",
+            "next_node": [
+                "9",
+                "10",
+                "11"
+            ],
+            "rules": [],
+            "example_answers": []
+        },
+        "5": {
+            "name": "账户管理",
+            "description": "提供账户信息查询、密码重置、会员服务等",
+            "phone": "400-123-4568",
+            "node_type": "contact_request",
+            "keywords": [
+                "账户",
+                "密码",
+                "会员",
+                "登录",
+                "注册"
+            ],
+            "standard_response": "我们提供账户管理服务，包括账户信息查询、密码重置、会员服务等。您可以访问 www.example.com/account 进行自助服务。",
+            "additional_response": "请问您需要联系账户管理专员吗？\n账户服务热线是400-123-4568",
+            "confirmation_response": "再次确认一下：请问您需要联系账户管理专员吗？\n账户服务热线是400-123-4568",
+            "next_node": [],
+            "rules": [],
+            "example_answers": []
+        },
+        "6": {
+            "name": "软件问题",
+            "description": "处理软件使用问题、错误提示、功能异常等",
+            "phone": "400-123-4569",
+            "node_type": "",
+            "keywords": [
+                "软件",
+                "错误",
+                "异常",
+                "bug",
+                "程序"
+            ],
+            "standard_response": "我们提供软件问题技术支持。常见问题包括：登录失败、功能无法使用、错误提示等。您可以访问帮助中心 www.example.com/help/software 查看常见问题解答。如需人工协助，技术支持热线：400-123-4569。",
+            "additional_response": "技术支持热线是400-123-4569，工作时间为周一至周日9:00-21:00。",
+            "confirmation_response": "技术支持热线是400-123-4569，请问还有其他需要帮助的吗？",
+            "next_node": [],
+            "rules": [],
+            "example_answers": [
+                {
+                    "input_text": "软件打不开",
+                    "output_text": "软件问题"
+                },
+                {
+                    "input_text": "程序报错",
+                    "output_text": "软件问题"
+                }
+            ]
+        },
+        "7": {
+            "name": "硬件问题",
+            "description": "处理硬件故障、设备连接、兼容性等问题",
+            "phone": "400-123-4570",
+            "node_type": "contact_request",
+            "keywords": [
+                "硬件",
+                "设备",
+                "连接",
+                "兼容",
+                "故障"
+            ],
+            "standard_response": "我们提供硬件问题技术支持。常见问题包括：设备无法连接、兼容性问题、硬件故障等。您可以访问帮助中心 www.example.com/help/hardware 查看故障排查指南。",
+            "additional_response": "请问您需要联系技术支持专员吗？\n技术支持热线是400-123-4570",
+            "confirmation_response": "再次确认一下：请问您需要联系技术支持专员吗？\n技术支持热线是400-123-4570",
+            "next_node": [],
+            "rules": [],
+            "example_answers": []
+        },
+        "8": {
+            "name": "安装指导",
+            "description": "提供软件安装、配置设置、使用教程等指导服务",
+            "phone": "",
+            "node_type": "",
+            "keywords": [
+                "安装",
+                "配置",
+                "设置",
+                "教程",
+                "指导"
+            ],
+            "standard_response": "我们提供安装指导服务。您可以访问我们的安装指南 www.example.com/install 查看详细步骤。",
+            "additional_response": "请选择您需要的安装指导类型。",
+            "confirmation_response": "请选择您需要的安装指导类型。",
+            "next_node": [
+                "12",
+                "13"
+            ],
+            "rules": [],
+            "example_answers": []
+        },
+        "9": {
+            "name": "订单查询",
+            "description": "查询订单状态、订单详情、历史订单等",
+            "phone": "400-123-4571",
+            "node_type": "",
+            "keywords": [
+                "查询",
+                "状态",
+                "详情",
+                "历史"
+            ],
+            "standard_response": "您可以通过订单号在我们的网站 www.example.com/orders 查询订单状态和详情。如需人工协助，订单服务热线：400-123-4571。",
+            "additional_response": "订单服务热线是400-123-4571，工作时间为周一至周日8:00-22:00。",
+            "confirmation_response": "订单服务热线是400-123-4571，请问还有其他需要帮助的吗？",
+            "next_node": [],
+            "rules": [],
+            "example_answers": [
+                {
+                    "input_text": "我的订单",
+                    "output_text": "订单查询"
+                },
+                {
+                    "input_text": "查看订单",
+                    "output_text": "订单查询"
+                }
+            ]
+        },
+        "10": {
+            "name": "退换货",
+            "description": "处理退货、换货、退款申请等服务",
+            "phone": "400-123-4572",
+            "node_type": "contact_request",
+            "keywords": [
+                "退货",
+                "换货",
+                "退款",
+                "退换"
+            ],
+            "standard_response": "我们提供退换货服务。您可以在线提交退换货申请，访问 www.example.com/returns 了解详细流程和政策。",
+            "additional_response": "请问您需要联系退换货专员吗？\n退换货服务热线是400-123-4572",
+            "confirmation_response": "再次确认一下：请问您需要联系退换货专员吗？\n退换货服务热线是400-123-4572",
+            "next_node": [],
+            "rules": [],
+            "example_answers": []
+        },
+        "11": {
+            "name": "物流跟踪",
+            "description": "查询物流信息、配送状态、预计送达时间等",
+            "phone": "",
+            "node_type": "",
+            "keywords": [
+                "物流",
+                "配送",
+                "快递",
+                "运输",
+                "送达"
+            ],
+            "standard_response": "您可以通过订单号在我们的网站 www.example.com/tracking 查询物流信息。",
+            "additional_response": "请选择您需要的物流服务类型。",
+            "confirmation_response": "请选择您需要的物流服务类型。",
+            "next_node": [
+                "14",
+                "15"
+            ],
+            "rules": [],
+            "example_answers": []
+        },
+        "12": {
+            "name": "Windows安装",
+            "description": "Windows系统下的软件安装指导",
+            "phone": "400-123-4573",
+            "node_type": "",
+            "keywords": [
+                "Windows",
+                "Win",
+                "PC",
+                "电脑"
+            ],
+            "standard_response": "Windows系统安装指南：1. 下载安装程序 2. 运行安装程序 3. 按照提示完成安装。详细步骤请访问 www.example.com/install/windows。如需人工指导，安装支持热线：400-123-4573。",
+            "additional_response": "安装支持热线是400-123-4573，工作时间为周一至周五9:00-18:00。",
+            "confirmation_response": "安装支持热线是400-123-4573，请问还有其他需要帮助的吗？",
+            "next_node": [],
+            "rules": [
+                {
+                    "rule": "需同时满足两个要求，即：\"安装\"、\"Windows\"",
+                    "parent_node_id": null
+                },
+                {
+                    "rule": "需要系统是Windows",
+                    "parent_node_id": 8
+                }
+            ],
+            "example_answers": []
+        },
+        "13": {
+            "name": "Mac安装",
+            "description": "Mac系统下的软件安装指导",
+            "phone": "400-123-4573",
+            "node_type": "contact_request",
+            "keywords": [
+                "Mac",
+                "macOS",
+                "苹果",
+                "Apple"
+            ],
+            "standard_response": "Mac系统安装指南：1. 下载安装程序 2. 打开安装包 3. 拖拽到应用程序文件夹。详细步骤请访问 www.example.com/install/mac",
+            "additional_response": "请问您需要联系安装指导专员吗？\n安装支持热线是400-123-4573",
+            "confirmation_response": "再次确认一下：请问您需要联系安装指导专员吗？\n安装支持热线是400-123-4573",
+            "next_node": [],
+            "rules": [
+                {
+                    "rule": "需同时满足两个要求，即：\"安装\"、\"Mac\"",
+                    "parent_node_id": null
+                },
+                {
+                    "rule": "需要系统是Mac",
+                    "parent_node_id": 8
+                }
+            ],
+            "example_answers": []
+        },
+        "14": {
+            "name": "国内物流",
+            "description": "国内订单的物流查询和配送服务",
+            "phone": "400-123-4574",
+            "node_type": "",
+            "keywords": [
+                "国内",
+                "境内",
+                "本地",
+                "同城"
+            ],
+            "standard_response": "国内物流一般3-5个工作日送达。您可以通过订单号查询详细物流信息。如需人工协助，物流服务热线：400-123-4574。",
+            "additional_response": "物流服务热线是400-123-4574，工作时间为周一至周日8:00-20:00。",
+            "confirmation_response": "物流服务热线是400-123-4574，请问还有其他需要帮助的吗？",
+            "next_node": [],
+            "rules": [
+                {
+                    "rule": "需同时满足两个要求，即：\"物流\"、\"国内\"",
+                    "parent_node_id": null
+                },
+                {
+                    "rule": "需要配送范围是国内",
+                    "parent_node_id": 11
+                }
+            ],
+            "example_answers": []
+        },
+        "15": {
+            "name": "国际物流",
+            "description": "国际订单的物流查询和配送服务",
+            "phone": "400-123-4575",
+            "node_type": "contact_request",
+            "keywords": [
+                "国际",
+                "海外",
+                "跨境",
+                "境外"
+            ],
+            "standard_response": "国际物流一般7-15个工作日送达，具体时间取决于目的地国家。您可以通过订单号查询详细物流信息。",
+            "additional_response": "请问您需要联系物流服务专员吗？\n国际物流服务热线是400-123-4575",
+            "confirmation_response": "再次确认一下：请问您需要联系物流服务专员吗？\n国际物流服务热线是400-123-4575",
+            "next_node": [],
+            "rules": [
+                {
+                    "rule": "需同时满足两个要求，即：\"物流\"、\"国际\"",
+                    "parent_node_id": null
+                },
+                {
+                    "rule": "需要配送范围是国际",
+                    "parent_node_id": 11
+                }
+            ],
+            "example_answers": []
+        }
+    },
+    "verbal_texts": [
+        {
+            "id": 1,
+            "source_type": "node",
+            "node_id": 1,
+            "shared_key": null,
+            "source_text": "欢迎致电智能客服中心。",
+            "rule_text": "欢迎致电智能客服中心。",
+            "llm_text": "欢迎致电智能客服中心。",
+            "final_text": "欢迎致电智能客服中心。",
+            "conversion_strategy": "rule_first",
+            "last_conversion_method": "llm",
+            "created_at": "2025-01-01T00:00:00+08:00",
+            "updated_at": "2025-01-01T00:00:00+08:00"
+        },
+        {
+            "id": 2,
+            "source_type": "shared",
+            "node_id": null,
+            "shared_key": "node_start",
+            "source_text": "您好，欢迎致电本线路，我是智能助理，稍后会为您提供服务。",
+            "rule_text": null,
+            "llm_text": null,
+            "final_text": "欢迎致电智能客服中心。我是智能客服，可为您提供产品咨询、技术支持、订单服务等协助。请问有什么可以帮到您？",
+            "conversion_strategy": "manual",
+            "last_conversion_method": "manual",
+            "created_at": "2025-01-01T00:00:00+08:00",
+            "updated_at": "2025-01-01T00:00:00+08:00"
+        },
+        {
+            "id": 3,
+            "source_type": "shared",
+            "node_id": null,
+            "shared_key": "node_beep",
+            "source_text": "嘟。",
+            "rule_text": null,
+            "llm_text": null,
+            "final_text": "嘟。",
+            "conversion_strategy": "manual",
+            "last_conversion_method": "migration",
+            "created_at": "2025-01-01T00:00:00+08:00",
+            "updated_at": "2025-01-01T00:00:00+08:00"
+        },
+        {
+            "id": 4,
+            "source_type": "shared",
+            "node_id": null,
+            "shared_key": "node_processing",
+            "source_text": "系统正在帮您处理，请稍等片刻。",
+            "rule_text": null,
+            "llm_text": null,
+            "final_text": "系统正在帮您处理，请稍等片刻。",
+            "conversion_strategy": "manual",
+            "last_conversion_method": "migration",
+            "created_at": "2025-01-01T00:00:00+08:00",
+            "updated_at": "2025-01-01T00:00:00+08:00"
+        },
+        {
+            "id": 5,
+            "source_type": "shared",
+            "node_id": null,
+            "shared_key": "node_error_continue",
+            "source_text": "不好意思，刚才没有听清楚，如果想继续对话请再说一次。",
+            "rule_text": null,
+            "llm_text": null,
+            "final_text": "不好意思，刚才没有听清楚，请再说一次。",
+            "conversion_strategy": "manual",
+            "last_conversion_method": "manual",
+            "created_at": "2025-01-01T00:00:00+08:00",
+            "updated_at": "2025-01-01T00:00:00+08:00"
+        },
+        {
+            "id": 6,
+            "source_type": "shared",
+            "node_id": null,
+            "shared_key": "node_reconfirm",
+            "source_text": "为了确认资料正确，请再说一次联系人的名字。",
+            "rule_text": null,
+            "llm_text": null,
+            "final_text": "请问您想再听一次，还是想转接到我们的专员？",
+            "conversion_strategy": "manual",
+            "last_conversion_method": "manual",
+            "created_at": "2025-01-01T00:00:00+08:00",
+            "updated_at": "2025-01-01T00:00:00+08:00"
+        },
+        {
+            "id": 7,
+            "source_type": "shared",
+            "node_id": null,
+            "shared_key": "node_help",
+            "source_text": "请问我们可以怎样帮到您？",
+            "rule_text": null,
+            "llm_text": null,
+            "final_text": "请问您想再听一次，还是还有什么可以帮到您的？",
+            "conversion_strategy": "manual",
+            "last_conversion_method": "manual",
+            "created_at": "2025-01-01T00:00:00+08:00",
+            "updated_at": "2025-01-01T00:00:00+08:00"
+        },
+        {
+            "id": 8,
+            "source_type": "shared",
+            "node_id": null,
+            "shared_key": "node_thanks1",
+            "source_text": "我们会帮您转接到",
+            "rule_text": null,
+            "llm_text": null,
+            "final_text": "我们会帮您转接到",
+            "conversion_strategy": "manual",
+            "last_conversion_method": "migration",
+            "created_at": "2025-01-01T00:00:00+08:00",
+            "updated_at": "2025-01-01T00:00:00+08:00"
+        },
+        {
+            "id": 9,
+            "source_type": "shared",
+            "node_id": null,
+            "shared_key": "node_thanks2",
+            "source_text": "我们的工作人员会尽快与您联系。",
+            "rule_text": null,
+            "llm_text": null,
+            "final_text": "我们的工作人员会尽快接听您的电话。",
+            "conversion_strategy": "manual",
+            "last_conversion_method": "manual",
+            "created_at": "2025-01-01T00:00:00+08:00",
+            "updated_at": "2025-01-01T00:00:00+08:00"
+        }
+    ]
+}

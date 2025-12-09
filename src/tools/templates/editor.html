@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>训练数据编辑器</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f5f5;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .container {
+            max-width: 100%;
+            margin: 0;
+            padding: 10px;
+            background-color: white;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 0 10px;
+        }
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            padding: 0 10px;
+            height: calc(100vh - 80px);
+        }
+        .left-panel {
+            display: grid;
+            grid-template-rows: auto 1fr;
+            gap: 10px;
+            height: 100%;
+        }
+        .right-panel {
+            display: grid;
+            grid-template-rows: 1fr auto;
+            gap: 10px;
+            height: 100%;
+        }
+        .section {
+            background-color: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            display: flex;
+            flex-direction: column;
+        }
+        .section-header {
+            padding: 8px 12px;
+            background-color: #f8f9fa;
+            border-bottom: 1px solid #ddd;
+        }
+        .section-title {
+            font-weight: bold;
+            color: #333;
+            margin: 0;
+            font-size: 14px;
+        }
+        .section-content {
+            padding: 10px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+        .system-prompt-box {
+            flex: 1;
+            background-color: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 10px;
+            font-family: monospace;
+            font-size: 13px;
+            line-height: 1.4;
+            white-space: pre-wrap;
+            overflow-y: auto;
+            resize: none;
+            min-height: 200px;
+        }
+        .user-query-box {
+            background-color: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 10px;
+            font-family: monospace;
+            font-size: 14px;
+            white-space: pre-wrap;
+            min-height: 60px;
+            max-height: 100px;
+            overflow-y: auto;
+        }
+        .select-container {
+            margin: 0;
+        }
+        select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            background-color: white;
+        }
+        .preview {
+            margin-top: 8px;
+            padding: 8px;
+            background-color: #f8f9fa;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 13px;
+            white-space: pre-wrap;
+            min-height: 60px;
+        }
+        .progress {
+            padding: 8px;
+            background-color: #e9ecef;
+            border-radius: 4px;
+            margin: 0;
+            width: 200px;
+        }
+        .progress-bar {
+            height: 16px;
+            background-color: #28a745;
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+        .progress-text {
+            font-size: 13px;
+            margin-top: 4px;
+            text-align: center;
+        }
+        .button-group {
+            display: flex;
+            gap: 8px;
+            margin: 0;
+            padding: 8px;
+            background-color: #f8f9fa;
+            border-top: 1px solid #ddd;
+        }
+        button {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            background-color: #007bff;
+            color: white;
+            font-size: 14px;
+            flex: 1;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        .message {
+            padding: 8px;
+            margin: 8px 0 0 0;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        .option-number {
+            color: #666;
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 style="margin: 0; font-size: 20px;">训练数据编辑器</h1>
+            <div class="progress">
+                <div class="progress-bar" style="width: {{ progress.percentage }}%"></div>
+                <div class="progress-text">{{ progress.current }}/{{ progress.total }} ({{ progress.percentage }}%)</div>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <div class="left-panel">
+                <!-- 系统提示词 -->
+                <div class="section">
+                    <div class="section-header">
+                        <h2 class="section-title">系统提示词</h2>
+                    </div>
+                    <div class="section-content">
+                        <div class="system-prompt-box" readonly>{{ system_prompt }}</div>
+                    </div>
+                </div>
+                
+                <!-- 用户查询 -->
+                <div class="section">
+                    <div class="section-header">
+                        <h2 class="section-title">用户查询</h2>
+                    </div>
+                    <div class="section-content">
+                        <div class="user-query-box" readonly>{{ user_query }}</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="right-panel">
+                <!-- 分类选择 -->
+                <div class="section">
+                    <div class="section-header">
+                        <h2 class="section-title">选择分类</h2>
+                    </div>
+                    <div class="section-content">
+                        <div class="select-container">
+                            <select id="option" onchange="updatePreview()">
+                                <option value="">请选择...</option>
+                                {% for num, name in options %}
+                                <option value="{{ name }}" {% if name == selected_option %}selected="selected"{% endif %}>
+                                    <span class="option-number">{{ num }}.</span> {{ name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div id="preview" class="preview">{% if selected_option %}{{ {"type": selected_option}|tojson(indent=2) }}{% endif %}</div>
+                        <div id="message"></div>
+                    </div>
+                    <div class="button-group">
+                        <button onclick="window.location.href='/prev'" {% if current_index == 0 %}disabled{% endif %}>上一个</button>
+                        <button onclick="saveResponse()">保存</button>
+                        <button onclick="window.location.href='/next'" {% if current_index == progress.total - 1 %}disabled{% endif %}>下一个</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 页面加载时初始化预览
+        document.addEventListener('DOMContentLoaded', function() {
+            const select = document.getElementById('option');
+            const preview = document.getElementById('preview');
+            const selectedOption = select.value;
+            
+            if (selectedOption) {
+                preview.textContent = JSON.stringify({type: selectedOption}, null, 2);
+            }
+        });
+        
+        function updatePreview() {
+            const select = document.getElementById('option');
+            const preview = document.getElementById('preview');
+            const selectedOption = select.value;
+            
+            if (selectedOption) {
+                preview.textContent = JSON.stringify({type: selectedOption}, null, 2);
+            } else {
+                preview.textContent = '';
+            }
+        }
+        
+        function saveResponse() {
+            const select = document.getElementById('option');
+            const messageDiv = document.getElementById('message');
+            const selectedOption = select.value;
+            
+            if (!selectedOption) {
+                messageDiv.className = 'message error';
+                messageDiv.textContent = '请选择一个选项';
+                return;
+            }
+            
+            fetch('/save', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ option: selectedOption })
+            })
+            .then(response => response.json())
+            .then(data => {
+                messageDiv.className = 'message ' + (data.success ? 'success' : 'error');
+                messageDiv.textContent = data.message;
+                
+                if (data.success) {
+                    // 3秒后自动跳转到下一个
+                    setTimeout(() => {
+                        window.location.href = '/next';
+                    }, 3000);
+                }
+            })
+            .catch(error => {
+                messageDiv.className = 'message error';
+                messageDiv.textContent = '保存失败: ' + error;
+            });
+        }
+    </script>
+</body>
+</html>

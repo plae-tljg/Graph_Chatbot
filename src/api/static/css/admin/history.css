@@ -1,0 +1,260 @@
+/* 历史记录相关样式 */
+
+.history-body {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding-bottom: 40px;
+}
+
+.history-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+}
+
+.summary-card {
+    background-color: white;
+    border-radius: 8px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border: 1px solid var(--border-color);
+}
+
+.summary-card .summary-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    color: var(--secondary-text);
+    text-transform: uppercase;
+    font-size: 12px;
+}
+
+.summary-card .summary-value {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--primary-color);
+}
+
+.summary-card .summary-meta {
+    font-size: 12px;
+    color: var(--secondary-text);
+}
+
+.panel-controls {
+    display: flex;
+    gap: 12px;
+    padding: 12px 16px;
+    background-color: var(--light-color);
+    border-radius: 8px 8px 0 0;
+    border-bottom: 1px solid var(--border-color);
+    align-items: center;
+    justify-content: flex-start;
+    margin-bottom: 0;
+}
+
+.panel-controls-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--secondary-text);
+    margin-right: 4px;
+}
+
+.panel-controls .toggle-panel-btn {
+    padding: 6px 12px;
+    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.panel-controls .toggle-panel-btn.panel-hidden-btn {
+    opacity: 0.5;
+    background-color: transparent;
+}
+
+.panel-controls .toggle-panel-btn.panel-hidden-btn:hover {
+    opacity: 1;
+    background-color: var(--light-color);
+}
+
+.history-layout {
+    display: flex;
+    gap: 0;
+    height: 60vh;
+    min-height: 400px;
+    position: relative;
+    border-radius: 0 0 8px 8px;
+    overflow: hidden;
+}
+
+.history-layout.resizable-horizontal {
+    flex-direction: row;
+}
+
+.history-layout.resizable-vertical {
+    flex-direction: column;
+}
+
+.history-panel {
+    background-color: white;
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    min-height: 360px;
+    flex: 1;
+    min-width: 200px;
+    overflow: hidden;
+    position: relative;
+}
+
+.history-panel.panel-hidden {
+    display: none;
+}
+
+.resize-handle {
+    background-color: var(--border-color);
+    cursor: col-resize;
+    width: 4px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 10;
+    transition: background-color 0.2s;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.resize-handle:hover {
+    background-color: var(--primary-color);
+}
+
+.resize-handle-vertical {
+    cursor: row-resize;
+    width: 100%;
+    height: 4px;
+}
+
+.resize-handle-horizontal {
+    cursor: col-resize;
+    height: 100%;
+    width: 4px;
+    min-width: 4px;
+}
+
+.history-panel .panel-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.history-panel .panel-header h3 {
+    margin: 0;
+}
+
+.history-panel .panel-header p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--secondary-text);
+}
+
+.history-panel .panel-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.history-panel .panel-actions input {
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 6px 10px;
+    font-size: 14px;
+}
+
+.filter-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--secondary-text);
+    cursor: pointer;
+    user-select: none;
+}
+
+.filter-checkbox input[type="checkbox"] {
+    cursor: pointer;
+    margin: 0;
+}
+
+.filter-checkbox span {
+    white-space: nowrap;
+}
+
+.history-panel .history-table {
+    flex: 1;
+}
+
+.history-panel .data-table-container {
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.history-panel .table-footer {
+    padding: 12px 20px;
+    border-top: 1px solid var(--border-color);
+}
+
+.history-detail-panel {
+    background-color: white;
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+}
+
+.history-detail-content {
+    min-height: 200px;
+    background-color: #0d1117;
+    color: #d1d5db;
+    padding: 16px;
+    border-radius: 0 0 8px 8px;
+    overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    font-size: 13px;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.history-detail-panel .panel-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.data-table.compact th,
+.data-table.compact td {
+    padding: 10px 12px;
+    font-size: 13px;
+}
+
+.history-panel .empty-state-cell {
+    padding: 40px 0;
+}
+
+.empty-state.small i {
+    font-size: 28px;
+}
+
+.empty-state.small p {
+    font-size: 14px;
+}
+

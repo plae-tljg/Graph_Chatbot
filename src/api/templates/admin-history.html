@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日志历史</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="admin-container">
+        <!-- 侧边导航 -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h1>导航系统管理</h1>
+            </div>
+            <div class="sidebar-menu">
+                <div class="sidebar-menu-group">
+                    <div class="sidebar-menu-group-title">内容管理</div>
+                    <ul>
+                        <li>
+                            <a href="/api/admin/node">
+                                <i class="fas fa-sitemap"></i> 节点管理
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/api/admin/tree-editor">
+                                <i class="fas fa-project-diagram"></i> 树结构编辑
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="sidebar-menu-group">
+                    <div class="sidebar-menu-group-title">音频管理</div>
+                    <ul>
+                        <li>
+                            <a href="/api/admin/shared-audio">
+                                <i class="fas fa-music"></i> 共享音频
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/api/admin/tts-test">
+                                <i class="fas fa-microphone"></i> TTS测试
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="sidebar-menu-group">
+                    <div class="sidebar-menu-group-title">系统配置</div>
+                    <ul>
+                        <li>
+                            <a href="/api/admin/template">
+                                <i class="fas fa-file-alt"></i> Prompt模板
+                            </a>
+                        </li>
+                        <li class="active">
+                            <a href="/api/admin/history">
+                                <i class="fas fa-database"></i> 日志记录
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="sidebar-menu-group">
+                    <div class="sidebar-menu-group-title">工具</div>
+                    <ul>
+                        <li>
+                            <a href="/test-sip-phone" target="_blank">
+                                <i class="fas fa-phone"></i> 测试SIP电话
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/" target="_blank">
+                                <i class="fas fa-external-link-alt"></i> 查看前台
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="sidebar-footer">
+                <p>© 智能电话导航系统</p>
+            </div>
+        </div>
+
+        <!-- 主内容区域 -->
+        <div class="main-content">
+            <div class="content-header">
+                <div>
+                    <h2>日志数据浏览</h2>
+                    <p class="subtitle">依次查看 Session、对话与 LLM 提示记录，快速追踪问题</p>
+                </div>
+                <button id="refresh-summary-btn" class="secondary-btn">
+                    <i class="fas fa-sync-alt"></i> 重新整理总览
+                </button>
+            </div>
+
+            <div class="content-body history-body">
+                <div class="history-summary" id="history-summary">
+                    <div class="summary-card" data-type="sessions">
+                        <div class="summary-title">
+                            <i class="fas fa-comments"></i>
+                            <span>Session 日志</span>
+                        </div>
+                        <div class="summary-value" id="summary-sessions">-</div>
+                        <div class="summary-meta">
+                            <span>最新更新：</span>
+                            <span id="summary-sessions-updated">-</span>
+                        </div>
+                    </div>
+                    <div class="summary-card" data-type="conversations">
+                        <div class="summary-title">
+                            <i class="fas fa-stream"></i>
+                            <span>对话日志</span>
+                        </div>
+                        <div class="summary-value" id="summary-conversations">-</div>
+                        <div class="summary-meta">
+                            <span>最新更新：</span>
+                            <span id="summary-conversations-updated">-</span>
+                        </div>
+                    </div>
+                    <div class="summary-card" data-type="prompts">
+                        <div class="summary-title">
+                            <i class="fas fa-microchip"></i>
+                            <span>LLM Prompts</span>
+                        </div>
+                        <div class="summary-value" id="summary-prompts">-</div>
+                        <div class="summary-meta">
+                            <span>最新更新：</span>
+                            <span id="summary-prompts-updated">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 面板控制按钮（始终可见） -->
+                <div class="panel-controls">
+                    <span class="panel-controls-label">面板控制：</span>
+                    <button class="icon-btn toggle-panel-btn" data-panel="0" title="隐藏/显示 Session 日志">
+                        <i class="fas fa-eye"></i> Session
+                    </button>
+                    <button class="icon-btn toggle-panel-btn" data-panel="1" title="隐藏/显示 对话日志">
+                        <i class="fas fa-eye"></i> Conversation
+                    </button>
+                    <button class="icon-btn toggle-panel-btn" data-panel="2" title="隐藏/显示 LLM Prompt日志">
+                        <i class="fas fa-eye"></i> LLM Prompt
+                    </button>
+                </div>
+
+                <div class="history-layout">
+                    <!-- Session Logs -->
+                    <div class="history-panel resizable-panel" data-panel-index="0">
+                        <div class="panel-header">
+                            <div>
+                                <h3>Session 日志</h3>
+                                <p>请先选择一个 Session 以加载其对话记录</p>
+                            </div>
+                            <div class="panel-actions">
+                                <label class="filter-checkbox">
+                                    <input type="checkbox" id="session-hide-empty" title="隐藏没有对话记录的 Session">
+                                    <span>隐藏空 Session</span>
+                                </label>
+                                <input type="text" id="session-search" placeholder="搜索 Session ID...">
+                                <button id="session-search-btn" class="secondary-btn">
+                                    <i class="fas fa-search"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="data-table-container history-table">
+                            <table class="data-table compact" id="session-logs-table">
+                                <thead>
+                                    <tr>
+                                        <th>Session ID</th>
+                                        <th>LLM</th>
+                                        <th>消息数</th>
+                                        <th>训练</th>
+                                        <th>创建时间</th>
+                                        <th>更新时间</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="loading-row">
+                                        <td colspan="6">
+                                            <div class="loading-spinner">
+                                                <i class="fas fa-spinner fa-spin"></i> 加载中...
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="table-footer">
+                            <div class="pagination" id="session-pagination">
+                                <button data-action="prev" class="secondary-btn"><i class="fas fa-chevron-left"></i></button>
+                                <span class="page-info">-</span>
+                                <button data-action="next" class="secondary-btn"><i class="fas fa-chevron-right"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Conversation Logs -->
+                    <div class="history-panel resizable-panel" data-panel-index="1">
+                        <div class="panel-header">
+                            <div>
+                                <h3>对话日志</h3>
+                                <p>显示所选 Session 的对话流程</p>
+                            </div>
+                            <div class="panel-actions">
+                                <label class="checkbox-label" style="margin-right: 10px;">
+                                    <input type="checkbox" id="conversation-has-feedback" style="margin-right: 5px;">
+                                    <span>仅显示有反馈</span>
+                                </label>
+                                <input type="text" id="conversation-search" placeholder="搜索对话内容 / 节点">
+                                <button id="conversation-search-btn" class="secondary-btn">
+                                    <i class="fas fa-search"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="data-table-container history-table">
+                            <table class="data-table compact" id="conversation-logs-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>用户输入</th>
+                                        <th>导航状态</th>
+                                        <th>节点</th>
+                                        <th>反馈</th>
+                                        <th>创建时间</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td colspan="6" class="empty-state-cell">
+                                            <div class="empty-state small">
+                                                <i class="fas fa-info-circle"></i>
+                                                <p>请先选择 Session</p>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="table-footer">
+                            <div class="pagination" id="conversation-pagination">
+                                <button data-action="prev" class="secondary-btn" disabled><i class="fas fa-chevron-left"></i></button>
+                                <span class="page-info">-</span>
+                                <button data-action="next" class="secondary-btn" disabled><i class="fas fa-chevron-right"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- LLM Prompt Logs -->
+                    <div class="history-panel resizable-panel" data-panel-index="2">
+                        <div class="panel-header">
+                            <div>
+                                <h3>LLM Prompt 日志</h3>
+                                <p>显示所选对话的所有提示与回复</p>
+                            </div>
+                            <div class="panel-actions">
+                                <input type="text" id="prompt-search" placeholder="搜索 prompt / response">
+                                <button id="prompt-search-btn" class="secondary-btn">
+                                    <i class="fas fa-search"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="data-table-container history-table">
+                            <table class="data-table compact" id="prompt-logs-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>类型</th>
+                                        <th>供应商</th>
+                                        <th>Prompt</th>
+                                        <th>发送时间</th>
+                                        <th>接收时间</th>
+                                        <th>创建时间</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td colspan="8" class="empty-state-cell">
+                                            <div class="empty-state small">
+                                                <i class="fas fa-info-circle"></i>
+                                                <p>请先选择对话记录</p>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="table-footer">
+                            <div class="pagination" id="prompt-pagination">
+                                <button data-action="prev" class="secondary-btn" disabled><i class="fas fa-chevron-left"></i></button>
+                                <span class="page-info">-</span>
+                                <button data-action="next" class="secondary-btn" disabled><i class="fas fa-chevron-right"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 详细数据 -->
+                <div class="history-detail-panel">
+                    <div class="panel-header">
+                        <h3>详细数据</h3>
+                        <button id="copy-detail-btn" class="secondary-btn" disabled>
+                            <i class="fas fa-copy"></i> 复制
+                        </button>
+                    </div>
+                    <pre id="history-detail-content" class="history-detail-content">请点击任一记录以查看详细内容</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="{{ url_for('static', filename='js/history.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+# 可选依赖：本地LLM模型支持
+# 注意：本项目使用 llama.cpp server 作为本地LLM服务，通常不需要这些依赖
+# 只有在使用本地PyTorch/transformers模型时才需要安装这些依赖
+
+# PyTorch相关（仅在使用本地PyTorch模型时需要）
+# 注意：torch_musa 是特定GPU（MUSA）的版本，普通用户应使用标准torch
+# torch>=2.0.0
+# torchaudio>=2.0.0
+# torch_musa>=1.3.0  # 仅MUSA GPU需要
+
+# Transformers相关（仅在使用本地transformers模型时需要）
+# transformers>=4.40.0
+# accelerate>=1.0.0
+# safetensors>=0.4.0
+# sentencepiece>=0.1.99
+# tokenizers>=0.15.0
+# huggingface-hub>=0.20.0
+# hf-xet>=1.1.0
+
+# 安装方式：
+# 1. 仅安装基础依赖（推荐，使用llama.cpp server）：
+#    pip install -r requirements.txt
+#
+# 2. 安装所有依赖（包括本地LLM支持）：
+#    pip install -r requirements.txt -r requirements-optional.txt
+#
+# 3. 如果使用MUSA GPU，需要手动安装对应的torch版本
+

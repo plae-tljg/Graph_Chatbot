@@ -1,0 +1,542 @@
+/* 组件样式 - 模态框、表单、音频、规则等 */
+
+/* 树结构编辑 */
+.tree-editor-container {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 135px);
+    background-color: white;
+    border-radius: 6px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+}
+
+.tree-toolbar {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px;
+    background-color: #f9f9f9;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.zoom-controls, .layout-controls {
+    display: flex;
+    gap: 6px;
+}
+
+.tree-toolbar button {
+    background: none;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 8px;
+    cursor: pointer;
+    color: var(--dark-color);
+    transition: all 0.2s;
+}
+
+.tree-toolbar button:hover {
+    background-color: #f0f0f0;
+}
+
+.tree-toolbar button.active {
+    background-color: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+}
+
+#tree-editor {
+    flex: 1;
+    background-color: #fcfcfc;
+    position: relative;
+}
+
+/* 模态框 */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal.show {
+    display: flex;
+}
+
+.modal-content {
+    background-color: white;
+    border-radius: 6px;
+    width: 90%;
+    max-width: 600px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    display: flex;
+    flex-direction: column;
+}
+
+.modal-content.modal-sm {
+    max-width: 400px;
+}
+
+.modal-content.modal-lg {
+    max-width: 800px;
+}
+
+.modal-header {
+    padding: 16px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-header h3 {
+    font-size: 18px;
+    color: var(--dark-color);
+}
+
+.close-btn {
+    background: none;
+    border: none;
+    font-size: 18px;
+    cursor: pointer;
+    color: var(--secondary-color);
+}
+
+.modal-body {
+    padding: 16px;
+    flex: 1;
+    overflow-y: auto;
+}
+
+.modal-footer {
+    padding: 16px;
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+/* 表单样式 */
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 500;
+    color: var(--dark-color);
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    font-size: 14px;
+    line-height: 1.4;
+    transition: border-color 0.2s;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: var(--primary-color);
+}
+
+.readonly-textarea {
+    background-color: #f4f5f7;
+    color: #555;
+    cursor: not-allowed;
+}
+
+.required {
+    color: var(--danger-color);
+}
+
+/* 音频生成控件样式 */
+.audio-generation-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.audio-status {
+    font-size: 14px;
+    padding: 4px 8px;
+    border-radius: 4px;
+}
+
+.audio-status.loading {
+    color: var(--info-color);
+}
+
+.audio-status.success {
+    color: var(--success-color);
+    background-color: #d4edda;
+}
+
+.audio-status.error {
+    color: var(--danger-color);
+    background-color: #f8d7da;
+}
+
+.status {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.status.success {
+    background-color: #d4edda;
+    color: var(--success-color);
+}
+
+.status.warning {
+    background-color: #fff3cd;
+    color: #856404;
+}
+
+.status-detail {
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--secondary-text);
+}
+
+.shared-audio-table .actions-col {
+    width: 220px;
+}
+
+.shared-audio-table tbody tr {
+    height: 80px;
+}
+
+.shared-audio-table .actions.wide {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.shared-audio-table .manage-btn {
+    padding: 6px 14px;
+}
+
+.shared-audio-modal-body {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.shared-audio-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.shared-audio-actions .primary-btn,
+.shared-audio-actions .secondary-btn {
+    min-width: 140px;
+    justify-content: center;
+}
+
+.audio-player-section {
+    background-color: #f8f9fa;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 12px 16px;
+}
+
+.audio-player-section label {
+    font-weight: 600;
+    color: var(--dark-color);
+}
+
+.audio-player-section audio {
+    width: 100%;
+    margin-top: 8px;
+    border-radius: 6px;
+    border: 1px solid #d1d9e6;
+    background-color: white;
+    height: 48px;
+}
+
+/* 音频管理容器 */
+.audio-management-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.audio-generate-section {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.audio-versions-section {
+    margin-top: 16px;
+}
+
+.audio-versions-list {
+    max-height: 400px;
+    overflow-y: auto;
+    margin-top: 12px;
+}
+
+.audio-version-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px;
+    margin-bottom: 8px;
+    background-color: #f8f9fa;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    transition: all 0.2s;
+}
+
+.audio-version-item:hover {
+    background-color: #e9ecef;
+    border-color: var(--primary-color);
+}
+
+.audio-version-item.current {
+    background-color: #e3f2fd;
+    border-color: var(--primary-color);
+    border-width: 2px;
+}
+
+.version-info {
+    flex: 1;
+}
+
+.version-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.version-label {
+    font-weight: 600;
+    color: var(--dark-color);
+}
+
+.current-badge {
+    font-size: 12px;
+    padding: 2px 8px;
+    background-color: var(--success-color);
+    color: white;
+    border-radius: 12px;
+}
+
+.version-details {
+    display: flex;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--secondary-text);
+}
+
+.version-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.version-actions button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    padding: 6px 8px;
+    border-radius: 4px;
+    transition: background-color 0.2s;
+}
+
+.version-actions .play-audio-btn {
+    color: var(--info-color);
+}
+
+.version-actions .play-audio-btn:hover {
+    background-color: #e3f2fd;
+}
+
+.version-actions .confirm-version-btn {
+    color: var(--success-color);
+}
+
+.version-actions .confirm-version-btn:hover {
+    background-color: #d4edda;
+}
+
+.version-actions .delete-version-btn {
+    color: var(--danger-color);
+}
+
+.version-actions .delete-version-btn:hover {
+    background-color: #f8d7da;
+}
+
+/* 动画 */
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.fa-spin {
+    animation: spin 1s linear infinite;
+}
+
+/* 规则面板样式 */
+.rules-panel {
+    background-color: white;
+    border-radius: 6px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+}
+
+.rules-header {
+    padding: 16px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.rules-header h3 {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--dark-color);
+    margin: 0;
+}
+
+.rules-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+}
+
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: var(--secondary-text);
+    text-align: center;
+}
+
+.empty-state i {
+    font-size: 48px;
+    margin-bottom: 16px;
+    opacity: 0.5;
+}
+
+.empty-state p {
+    font-size: 14px;
+    margin: 0;
+}
+
+.rule-item {
+    background-color: #f8f9fa;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 12px;
+    margin-bottom: 12px;
+    transition: all 0.2s;
+}
+
+.rule-item:hover {
+    border-color: var(--primary-color);
+    box-shadow: var(--shadow);
+}
+
+.rule-item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 8px;
+}
+
+.rule-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.badge {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.badge-general {
+    background-color: #e3f2fd;
+    color: #1976d2;
+}
+
+.badge-specific {
+    background-color: #fff3e0;
+    color: #f57c00;
+}
+
+.rule-content {
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-family: monospace;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text-color);
+    margin-bottom: 8px;
+}
+
+.rule-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.rule-actions button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    transition: background-color 0.2s;
+}
+
+.rule-edit-btn {
+    color: var(--info-color);
+}
+
+.rule-edit-btn:hover {
+    background-color: #e3f2fd;
+}
+
+.rule-delete-btn {
+    color: var(--danger-color);
+}
+
+.rule-delete-btn:hover {
+    background-color: #ffebee;
+}
+

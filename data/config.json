@@ -1,0 +1,110 @@
+{
+    "llm_provider":"local",
+    "ali_llm_settings":{
+        "api_url":"https://dashscope.aliyuncs.com/compatible-mode/v1",
+        "app_id":"7f3a1b9c2d8e4f5a6b7c8d9e0f1a2b3c",
+        "api_key":"sk-7b9f2c8e1d6a4f5b3c0e9d8a7f6b5c4d",
+        "model":"qwen-plus"
+    },
+    "local_llm_settings":{
+        "api_url":"http://localhost:8080/v1/chat/completions",
+        "api_key":""
+    },
+    "config_file":"data/config.json",
+    "compiled_data_file":"data/compiled_data.json",
+    "log_level":"DEBUG",
+    "db_config": {
+        "dbname": "graph_chatbot",
+        "user": "postgres",
+        "password": "password",
+        "host": "localhost",
+        "port": 5432
+    },
+    "tts_config": {
+        "api_url": "http://localhost:9880/tts",
+        "ref_audio_path": "data/任命助理_小刻.wav",
+        "prompt_text": "我，呃，我该干什么？只要把这摞纸放进盒子里就行了吗？",
+        "text_lang": "zh",
+        "prompt_lang": "zh",
+        "batch_size": 1,
+        "media_type": "wav",
+        "timeout": 30,
+        "voices": [
+            {
+                "id": "default",
+                "name": "小女孩音色",
+                "ref_audio_path": "data/任命助理_小刻.wav",
+                "prompt_text": "我，呃，我该干什么？只要把这摞纸放进盒子里就行了吗？",
+                "prompt_lang": "zh"
+            },
+            {
+                "id": "female_low",
+                "name": "成年女性低沉音色",
+                "ref_audio_path": "data/行动出发_魔王.wav",
+                "prompt_text": "罗德岛的战士们，愿你们凯旋。",
+                "prompt_lang": "zh"
+            },
+            {
+                "id": "female_celebrity",
+                "name": "少女歌星音色",
+                "ref_audio_path": "data/非3星结束行动_遥.wav",
+                "prompt_text": "果然不能闭着眼拿武器一通乱挥......我刚刚没砸到什么不该砸的人吧？",
+                "prompt_lang": "zh"
+            },
+            {
+                "id": "female_serious",
+                "name": "成年女性严肃音色",
+                "ref_audio_path": "data/作战中2_司霆惊蛰.wav",
+                "prompt_text": "三元归一剑贯魑魅，一点浩气霆击祸祟！",
+                "prompt_lang": "zh"
+            },
+            {
+                "id": "female_close_friend",
+                "name": "闺蜜音色",
+                "ref_audio_path": "data/精英化晋升1_缪尔赛思.wav",
+                "prompt_text": "你赠送的礼物，我一定会好好保存的，作为回报，就一起去影院吧。",
+                "prompt_lang": "zh"
+            }
+        ],
+        "default_voice_id": "default"
+    },
+    "audio_config": {
+        "output_directory": "data/sounds",
+        "filename_pattern": "node{:03d}.wav"
+    },
+    "verbal_converter": {
+        "api_url": "http://localhost:8080",
+        "chat_endpoint": "/chat/completions",
+        "completion_endpoint": "/completion",
+        "use_chat_format": true,
+        "strategy": "rule_first",
+        "temperature": 0.7,
+        "timeout": 30
+    },
+    "shared_audio_texts": {
+        "node_start": "您好，欢迎致电本线路，我是智能助理，稍后会为您提供服务。",
+        "node_beep": "嘟。",
+        "node_processing": "系统正在为您处理，请稍等片刻。",
+        "node_error_continue": "不好意思，刚才未能听清楚，如果想继续对话请再说一次。",
+        "node_reconfirm": "为了确认资料正确，请再说一次联系人的名字。",
+        "node_help": "请问我们可以怎样帮到您？",
+        "node_thanks1": "我们会帮您转接到",
+        "node_thanks2": "我们的工作人员会尽快与您联系。"
+    },
+    "node_name_audio_config": {
+        "directory": "data/sounds/node_names",
+        "filename_pattern": "node_name_{node_id}.wav"
+    },
+    "logging": {
+        "enabled": true,
+        "log_sessions": true,
+        "log_conversations": true,
+        "log_llm_prompts": true
+    },
+    "asr_config": {
+        "include_original_asr_in_prompt": false
+    },
+    "llm_temperature_config": {
+        "default_temperature": 0.1
+    }
+}

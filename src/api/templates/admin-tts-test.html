@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TTS测试</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="admin-container">
+        <!-- 侧边导航 -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h1>导航系统管理</h1>
+            </div>
+            <div class="sidebar-menu">
+                <div class="sidebar-menu-group">
+                    <div class="sidebar-menu-group-title">内容管理</div>
+                    <ul>
+                        <li>
+                            <a href="/api/admin/node">
+                                <i class="fas fa-sitemap"></i> 节点管理
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/api/admin/tree-editor">
+                                <i class="fas fa-project-diagram"></i> 树结构编辑
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="sidebar-menu-group">
+                    <div class="sidebar-menu-group-title">音频管理</div>
+                    <ul>
+                        <li>
+                            <a href="/api/admin/shared-audio">
+                                <i class="fas fa-music"></i> 公共音频
+                            </a>
+                        </li>
+                        <li class="active">
+                            <a href="/api/admin/tts-test">
+                                <i class="fas fa-microphone"></i> TTS测试
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="sidebar-menu-group">
+                    <div class="sidebar-menu-group-title">系统配置</div>
+                    <ul>
+                        <li>
+                            <a href="/api/admin/template">
+                                <i class="fas fa-file-alt"></i> Prompt模板
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/api/admin/history">
+                                <i class="fas fa-database"></i> 日志记录
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="sidebar-menu-group">
+                    <div class="sidebar-menu-group-title">工具</div>
+                    <ul>
+                        <li>
+                            <a href="/test-sip-phone" target="_blank">
+                                <i class="fas fa-phone"></i> 测试SIP电话
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/" target="_blank">
+                                <i class="fas fa-external-link-alt"></i> 查看前台
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="sidebar-footer">
+                <p>© 智能电话导航系统</p>
+            </div>
+        </div>
+
+        <!-- 主内容区域 -->
+        <div class="main-content">
+            <div class="content-header">
+                <h2>TTS测试</h2>
+            </div>
+            
+            <div class="content-body">
+                <div class="rules-panel">
+                    <div class="form-group">
+                        <label for="tts-test-text">要测试的文字 <span class="required">*</span></label>
+                        <textarea id="tts-test-text" rows="5" placeholder="输入要测试的文字..." class="form-control"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="tts-test-voice-select">音色选择</label>
+                        <select id="tts-test-voice-select" class="form-control">
+                            <option value="">加载中...</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <button type="button" class="primary-btn" id="tts-test-generate-btn">
+                            <i class="fas fa-volume-up"></i> 生成音频
+                        </button>
+                        <span id="tts-test-status" class="audio-status"></span>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>音频播放器</label>
+                        <audio id="tts-test-player" controls style="width: 100%; margin-top: 8px;">
+                            您的浏览器不支持音频播放。
+                        </audio>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="{{ url_for('static', filename='js/tts-test.js') }}"></script>
+</body>
+</html>

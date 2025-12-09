@@ -1,0 +1,126 @@
+/* 表格样式 */
+
+.data-table-container {
+    width: 100%;
+    overflow-x: auto;
+    background-color: white;
+    border-radius: 6px;
+    box-shadow: var(--shadow);
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.data-table th,
+.data-table td {
+    padding: 12px 16px;
+    text-align: left;
+}
+
+.data-table th {
+    background-color: #f9f9f9;
+    color: var(--dark-color);
+    font-weight: 600;
+    position: sticky;
+    top: 0;
+}
+
+.data-table tbody tr {
+    border-bottom: 1px solid var(--border-color);
+    cursor: pointer;
+}
+
+.data-table tbody tr:last-child {
+    border-bottom: none;
+}
+
+.data-table tbody tr:hover {
+    background-color: #f9f9f9;
+}
+
+.data-table tbody tr.selected {
+    background-color: #e3f2fd;
+    border-left: 3px solid var(--primary-color);
+}
+
+/* 表格操作按钮 */
+.table-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.action-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    padding: 6px 8px;
+    border-radius: 4px;
+    transition: background-color 0.2s;
+}
+
+.action-btn:hover {
+    background-color: #f0f0f0;
+}
+
+.edit-btn {
+    color: var(--info-color);
+}
+
+.audio-btn {
+    color: var(--success-color);
+}
+
+.delete-btn {
+    color: var(--danger-color);
+}
+
+/* 搜索栏 */
+.search-bar {
+    display: flex;
+    align-items: center;
+    margin: 20px;
+    background-color: white;
+    border-radius: 6px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+}
+
+#node-search {
+    flex: 1;
+    padding: 12px 16px;
+    border: none;
+    font-size: 16px;
+    outline: none;
+}
+
+#search-btn {
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    padding: 12px 16px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+#search-btn:hover {
+    background-color: var(--primary-hover);
+}
+
+/* 加载动画 */
+.loading-row {
+    text-align: center;
+}
+
+.loading-spinner {
+    padding: 30px;
+    color: var(--secondary-color);
+    font-size: 16px;
+}
+
+.loading-spinner i {
+    margin-right: 10px;
+}
+
