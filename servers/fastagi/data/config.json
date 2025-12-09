@@ -1,0 +1,48 @@
+{
+  "base": {
+    "debug": true,
+    "log_level": "INFO",
+    "log_file": "/path/to/your/project/tmp/fastagi_server.log"
+  },
+  "asterisk": {
+    "host": "localhost",
+    "port": 5038,
+    "username": "admin",
+    "password": "password"
+  },
+  "asr": {
+    "host": "localhost",
+    "port": 9999,
+    "path": "/transcribe",
+    "timeout": 30,
+    "language": "zh-CN"
+  },
+  "llm": {
+    "host": "localhost",
+    "port": 8003,
+    "path": "",
+    "timeout": 60,
+    "model": "gpt-3.5-turbo",
+    "max_tokens": 1000
+  },
+  "tts": {
+    "host": "localhost",
+    "port": 9880,
+    "path": "/tts",
+    "timeout": 120,
+    "voice": "zh-CN-XiaoxiaoNeural",
+    "format": "wav"
+  },
+  "audio": {
+    "sample_rate": 16000,
+    "channels": 1,
+    "format": "wav",
+    "sounds_dir": "/path/to/your/project/data/sounds",
+    "musiconhold_dir": "/path/to/your/project/data/sounds/musiconhold"
+  },
+  "temp": {
+    "dir": "/path/to/your/project/tmp/phone_chatbot",
+    "max_files": 100
+  }
+}
+

@@ -1,0 +1,246 @@
+#!/bin/bash
+# phone_chatbot.agi - Asterisk AGI脚本
+# 用于处理电话聊天机器人请求
+
+# 设置脚本路径
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PYTHON_SCRIPT="$SCRIPT_DIR/../src/handlers/asterisk_handler.py"
+
+# 检查Python脚本是否存在
+if [ ! -f "$PYTHON_SCRIPT" ]; then
+    echo "ERROR: Python script not found: $PYTHON_SCRIPT"
+    exit 1
+fi
+
+# 获取AGI参数
+INPUT_AUDIO="$1"
+OUTPUT_AUDIO="$2"
+CONVERSATION_ID="$3"
+
+# 验证参数
+if [ -z "$INPUT_AUDIO" ] || [ -z "$OUTPUT_AUDIO" ]; then
+    echo "ERROR: Missing required parameters"
+    echo "Usage: $0 <input_audio_path> <output_audio_path> [conversation_id]"
+    exit 1
+fi
+
+# 检查输入音频文件是否存在
+if [ ! -f "$INPUT_AUDIO" ]; then
+    echo "ERROR: Input audio file not found: $INPUT_AUDIO"
+    exit 1
+fi
+
+# 确保输出目录存在
+OUTPUT_DIR="$(dirname "$OUTPUT_AUDIO")"
+if [ ! -d "$OUTPUT_DIR" ]; then
+    mkdir -p "$OUTPUT_DIR"
+fi
+
+# 调用Python脚本处理音频
+echo "INFO: Processing audio with phone chatbot..."
+echo "INFO: Input: $INPUT_AUDIO"
+echo "INFO: Output: $OUTPUT_AUDIO"
+echo "INFO: Conversation ID: $CONVERSATION_ID"
+
+# 执行Python脚本并获取JSON结果
+# 将stderr重定向到临时文件以便调试，stdout用于JSON
+TEMP_ERROR=$(mktemp)
+if [ -n "$CONVERSATION_ID" ]; then
+    RESULT_JSON=$(python3 "$PYTHON_SCRIPT" "$INPUT_AUDIO" "$OUTPUT_AUDIO" "$CONVERSATION_ID" 2>"$TEMP_ERROR")
+else
+    RESULT_JSON=$(python3 "$PYTHON_SCRIPT" "$INPUT_AUDIO" "$OUTPUT_AUDIO" 2>"$TEMP_ERROR")
+fi
+
+# 检查Python脚本执行结果
+EXIT_CODE=$?
+
+# 如果有错误，输出错误信息
+if [ $EXIT_CODE -ne 0 ] || [ -z "$RESULT_JSON" ]; then
+    if [ -s "$TEMP_ERROR" ]; then
+        echo "VERBOSE \"Python script error:\"" >&2
+        cat "$TEMP_ERROR" >&2
+    fi
+fi
+rm -f "$TEMP_ERROR"
+
+# 调试：输出JSON结果
+echo "VERBOSE \"DEBUG: EXIT_CODE=$EXIT_CODE\"" >&2
+echo "VERBOSE \"DEBUG: RESULT_JSON=$RESULT_JSON\"" >&2
+
+if [ $EXIT_CODE -eq 0 ] && [ -n "$RESULT_JSON" ]; then
+    # 解析JSON结果（需要jq工具，如果没有则使用简单方法）
+    if command -v jq &> /dev/null; then
+        # 提取JSON（可能有多行，只取最后一行JSON）
+        JSON_LINE=$(echo "$RESULT_JSON" | grep -o '{.*}' | tail -1)
+        
+        if [ -n "$JSON_LINE" ]; then
+            SUCCESS=$(echo "$JSON_LINE" | jq -r '.success // false' 2>/dev/null)
+            ACTION=$(echo "$JSON_LINE" | jq -r '.action // "tts"' 2>/dev/null)
+            
+            echo "VERBOSE \"DEBUG: SUCCESS=$SUCCESS, ACTION=$ACTION\"" >&2
+            echo "VERBOSE \"DEBUG: JSON_LINE=$JSON_LINE\"" >&2
+            
+            if [ "$SUCCESS" = "true" ] && [ -n "$ACTION" ]; then
+                echo "VERBOSE \"AGI processing completed: action=$ACTION\"" >&2
+                
+                if [ "$ACTION" = "tts" ]; then
+                    # TTS模式：检查输出文件并设置AGI变量
+                    OUTPUT_FILE=$(echo "$JSON_LINE" | jq -r '.output_audio // "'"$OUTPUT_AUDIO"'"' 2>/dev/null)
+                    if [ -f "$OUTPUT_FILE" ]; then
+                        echo "SET VARIABLE AGI_ACTION \"tts\""
+                        echo "SET VARIABLE AGI_OUTPUT_FILE \"$OUTPUT_FILE\""
+                        echo "VERBOSE \"TTS mode: output file=$OUTPUT_FILE\"" >&2
+                        exit 0
+                    else
+                        echo "VERBOSE \"ERROR: Output file not found: $OUTPUT_FILE\"" >&2
+                        exit 1
+                    fi
+                elif [ "$ACTION" = "node_audio" ]; then
+                    # 节点音频模式：设置AGI变量
+                    NODE_AUDIO=$(echo "$JSON_LINE" | jq -r '.node_audio_file // ""' 2>/dev/null)
+                    PLAY_RECONFIRM=$(echo "$JSON_LINE" | jq -r '.play_reconfirm // false' 2>/dev/null)
+                    RECONFIRM_AUDIO=$(echo "$JSON_LINE" | jq -r '.reconfirm_audio_file // ""' 2>/dev/null)
+                    if [ -n "$NODE_AUDIO" ]; then
+                        echo "SET VARIABLE AGI_ACTION \"node_audio\""
+                        echo "SET VARIABLE AGI_NODE_AUDIO \"$NODE_AUDIO\""
+                        if [ "$PLAY_RECONFIRM" = "true" ] && [ -n "$RECONFIRM_AUDIO" ]; then
+                            echo "SET VARIABLE AGI_PLAY_RECONFIRM \"1\""
+                            echo "SET VARIABLE AGI_RECONFIRM_AUDIO \"$RECONFIRM_AUDIO\""
+                        else
+                            echo "SET VARIABLE AGI_PLAY_RECONFIRM \"0\""
+                        fi
+                        echo "VERBOSE \"Node audio mode: node=$NODE_AUDIO, play_reconfirm=$PLAY_RECONFIRM\"" >&2
+                        exit 0
+                    else
+                        echo "VERBOSE \"ERROR: Missing node audio file\"" >&2
+                        exit 1
+                    fi
+                elif [ "$ACTION" = "redirect" ]; then
+                    # 重定向模式：设置AGI变量
+                    AUDIO_FILE=$(echo "$JSON_LINE" | jq -r '.audio_file // ""' 2>/dev/null)
+                    REDIRECT_ENDPOINT=$(echo "$JSON_LINE" | jq -r '.redirect_endpoint // ""' 2>/dev/null)
+                    if [ -n "$AUDIO_FILE" ] && [ -n "$REDIRECT_ENDPOINT" ]; then
+                        echo "SET VARIABLE AGI_ACTION \"redirect\""
+                        echo "SET VARIABLE AGI_AUDIO_FILE \"$AUDIO_FILE\""
+                        echo "SET VARIABLE AGI_REDIRECT_ENDPOINT \"$REDIRECT_ENDPOINT\""
+                        echo "VERBOSE \"Redirect mode: audio=$AUDIO_FILE, endpoint=$REDIRECT_ENDPOINT\"" >&2
+                        exit 0
+                    else
+                        echo "VERBOSE \"ERROR: Missing redirect information\"" >&2
+                        exit 1
+                    fi
+                else
+                    echo "VERBOSE \"Unknown action: $ACTION\"" >&2
+                    # 设置默认的error action
+                    echo "SET VARIABLE AGI_ACTION \"error\""
+                    echo "SET VARIABLE AGI_ERROR_MSG \"Unknown action: $ACTION\""
+                    exit 0
+                fi
+            else
+                ERROR_MSG=$(echo "$JSON_LINE" | jq -r '.error // "Unknown error"' 2>/dev/null)
+                echo "VERBOSE \"Processing failed: SUCCESS=$SUCCESS, ACTION=$ACTION, ERROR=$ERROR_MSG\"" >&2
+                # 即使失败，也设置一个默认的action，避免拨号计划出错
+                echo "SET VARIABLE AGI_ACTION \"error\""
+                echo "SET VARIABLE AGI_ERROR_MSG \"$ERROR_MSG\""
+                exit 0
+            fi
+        else
+            echo "VERBOSE \"ERROR: No valid JSON found in output\"" >&2
+            # 设置默认的error action
+            echo "SET VARIABLE AGI_ACTION \"error\""
+            echo "SET VARIABLE AGI_ERROR_MSG \"No valid JSON found\""
+            exit 0
+        fi
+    else
+        # 如果没有jq，尝试使用grep和sed解析JSON
+        echo "VERBOSE \"jq not found, using basic JSON parsing\"" >&2
+        
+        # 提取JSON行
+        JSON_LINE=$(echo "$RESULT_JSON" | grep -o '{.*}' | tail -1)
+        
+        if [ -n "$JSON_LINE" ]; then
+            # 使用grep提取字段
+            SUCCESS=$(echo "$JSON_LINE" | grep -o '"success"[[:space:]]*:[[:space:]]*true' >/dev/null && echo "true" || echo "false")
+            ACTION=$(echo "$JSON_LINE" | grep -o '"action"[[:space:]]*:[[:space:]]*"[^"]*"' | sed 's/.*"action"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/')
+            
+            if [ "$SUCCESS" = "true" ] && [ -n "$ACTION" ]; then
+                if [ "$ACTION" = "tts" ]; then
+                    OUTPUT_FILE=$(echo "$JSON_LINE" | grep -o '"output_audio"[[:space:]]*:[[:space:]]*"[^"]*"' | sed 's/.*"output_audio"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/')
+                    if [ -z "$OUTPUT_FILE" ]; then
+                        OUTPUT_FILE="$OUTPUT_AUDIO"
+                    fi
+                    if [ -f "$OUTPUT_FILE" ]; then
+                        echo "SET VARIABLE AGI_ACTION \"tts\""
+                        echo "SET VARIABLE AGI_OUTPUT_FILE \"$OUTPUT_FILE\""
+                        exit 0
+                    else
+                        echo "VERBOSE \"ERROR: Output file not found: $OUTPUT_FILE\"" >&2
+                        exit 1
+                    fi
+                elif [ "$ACTION" = "node_audio" ]; then
+                    NODE_AUDIO=$(echo "$JSON_LINE" | grep -o '"node_audio_file"[[:space:]]*:[[:space:]]*"[^"]*"' | sed 's/.*"node_audio_file"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/')
+                    PLAY_RECONFIRM=$(echo "$JSON_LINE" | grep -o '"play_reconfirm"[[:space:]]*:[[:space:]]*true' >/dev/null && echo "true" || echo "false")
+                    RECONFIRM_AUDIO=$(echo "$JSON_LINE" | grep -o '"reconfirm_audio_file"[[:space:]]*:[[:space:]]*"[^"]*"' | sed 's/.*"reconfirm_audio_file"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/')
+                    if [ -n "$NODE_AUDIO" ]; then
+                        echo "SET VARIABLE AGI_ACTION \"node_audio\""
+                        echo "SET VARIABLE AGI_NODE_AUDIO \"$NODE_AUDIO\""
+                        if [ "$PLAY_RECONFIRM" = "true" ] && [ -n "$RECONFIRM_AUDIO" ]; then
+                            echo "SET VARIABLE AGI_PLAY_RECONFIRM \"1\""
+                            echo "SET VARIABLE AGI_RECONFIRM_AUDIO \"$RECONFIRM_AUDIO\""
+                        else
+                            echo "SET VARIABLE AGI_PLAY_RECONFIRM \"0\""
+                        fi
+                        exit 0
+                    else
+                        echo "VERBOSE \"ERROR: Missing node audio file\"" >&2
+                        exit 1
+                    fi
+                elif [ "$ACTION" = "redirect" ]; then
+                    AUDIO_FILE=$(echo "$JSON_LINE" | grep -o '"audio_file"[[:space:]]*:[[:space:]]*"[^"]*"' | sed 's/.*"audio_file"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/')
+                    REDIRECT_ENDPOINT=$(echo "$JSON_LINE" | grep -o '"redirect_endpoint"[[:space:]]*:[[:space:]]*"[^"]*"' | sed 's/.*"redirect_endpoint"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/')
+                    if [ -n "$AUDIO_FILE" ] && [ -n "$REDIRECT_ENDPOINT" ]; then
+                        echo "SET VARIABLE AGI_ACTION \"redirect\""
+                        echo "SET VARIABLE AGI_AUDIO_FILE \"$AUDIO_FILE\""
+                        echo "SET VARIABLE AGI_REDIRECT_ENDPOINT \"$REDIRECT_ENDPOINT\""
+                        exit 0
+                    else
+                        echo "VERBOSE \"ERROR: Missing redirect information\"" >&2
+                        exit 1
+                    fi
+                else
+                    echo "VERBOSE \"Unknown action: $ACTION\"" >&2
+                    # 设置默认的error action
+                    echo "SET VARIABLE AGI_ACTION \"error\""
+                    echo "SET VARIABLE AGI_ERROR_MSG \"Unknown action: $ACTION\""
+                    exit 0
+                fi
+            else
+                echo "VERBOSE \"Processing failed or invalid JSON\"" >&2
+                # 设置默认的error action
+                echo "SET VARIABLE AGI_ACTION \"error\""
+                echo "SET VARIABLE AGI_ERROR_MSG \"Processing failed or invalid JSON\""
+                exit 0
+            fi
+        else
+            echo "VERBOSE \"ERROR: No valid JSON found in output\"" >&2
+            # 设置默认的error action
+            echo "SET VARIABLE AGI_ACTION \"error\""
+            echo "SET VARIABLE AGI_ERROR_MSG \"No valid JSON found\""
+            exit 0
+        fi
+    fi
+else
+    echo "VERBOSE \"ERROR: Audio processing failed with exit code: $EXIT_CODE\"" >&2
+    if [ -n "$RESULT_JSON" ]; then
+        echo "VERBOSE \"ERROR OUTPUT: $RESULT_JSON\"" >&2
+    fi
+    # 设置默认的error action，避免拨号计划出错
+    echo "SET VARIABLE AGI_ACTION \"error\""
+    if [ -n "$RESULT_JSON" ]; then
+        ERROR_MSG=$(echo "$RESULT_JSON" | grep -o '"error"[^}]*' | head -1 | sed 's/.*"error"[^"]*"\([^"]*\)".*/\1/' 2>/dev/null || echo "Processing failed")
+        echo "SET VARIABLE AGI_ERROR_MSG \"$ERROR_MSG\""
+    else
+        echo "SET VARIABLE AGI_ERROR_MSG \"Python script failed with exit code $EXIT_CODE\""
+    fi
+    exit 0
+fi 

@@ -79,7 +79,7 @@ LLM分类规则在 `src/models/llm/chatglm2_adapter.py` 中定义。当前是通
 
 ```
 Graph_Chatbot/
-├── src/                    # 源代码
+├── src/                    # 核心源代码（图导航系统）
 │   ├── api/               # Web API和管理界面
 │   ├── DAL/               # 数据访问层（数据库和JSON）
 │   │   └── db/
@@ -90,6 +90,9 @@ Graph_Chatbot/
 │   ├── models/            # LLM模型适配器
 │   ├── services/          # 服务层（ASR校正、语音转换等）
 │   └── utils/             # 工具函数
+├── servers/               # 独立服务器（可选，用于特定集成场景）
+│   ├── fastagi/           # FastAGI服务器（Asterisk集成）
+│   └── asr/               # ASR服务器（独立语音识别服务）
 ├── data/                  # 数据文件
 │   ├── phone_node.json    # 图节点数据（节点和边的定义，可自定义）
 │   ├── config.json        # 配置文件
@@ -110,6 +113,15 @@ Graph_Chatbot/
 - **导航规则**：基于LLM和关键词匹配的智能路由逻辑
 
 虽然项目名称和部分代码中仍使用"phone"相关命名（保持向后兼容），但系统的核心是一个通用的图导航框架，可以应用于任何需要结构化对话流程的场景。
+
+## 服务器组件（可选）
+
+项目核心是一个独立的图导航系统（`src/`），可以通过Web API使用。对于特定的集成场景，项目还提供了可选的服务器组件：
+
+- **FastAGI服务器** (`servers/fastagi/`)：用于与Asterisk电话系统集成
+- **ASR服务器** (`servers/asr/`)：独立的语音识别服务（如果不需要集成到主系统）
+
+这些服务器组件是可选的，核心图导航系统可以独立运行。
 
 ## 注意事项
 
